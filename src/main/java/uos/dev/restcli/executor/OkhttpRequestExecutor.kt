@@ -13,6 +13,7 @@ import org.apache.commons.validator.routines.UrlValidator
 import org.intellij.lang.annotations.Language
 import uos.dev.restcli.configs.MessageObfuscator
 import uos.dev.restcli.parser.Request
+import uos.dev.restcli.parser.RequestMethod
 import java.security.cert.CertificateException
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.HostnameVerifier
@@ -78,13 +79,22 @@ class OkhttpRequestExecutor(
         val requestTarget = obtainRequestTarget(request)
             ?: throw UnsupportedOperationException("Can't execute request target: ${request.requestTarget}")
         builder.url(requestTarget)
-        val body = request.body?.toRequestBody() ?: request.createMultipartRequestBody()
+        val body = request.body?.toRequestBody()
+            ?: request.createMultipartRequestBody()
+            ?: emptyBodyIfRequired(request.method)
         builder.method(request.method.name, body)
         request.headers.forEach { (name, value) ->
             builder.addHeader(name, value)
         }
         return client.newCall(builder.build()).execute()
     }
+
+    /**
+     * OkHttp refuses to build a POST/PUT/PATCH request without a body, while IntelliJ sends such a
+     * request with an empty body. Use an empty body for those methods.
+     */
+    private fun emptyBodyIfRequired(method: RequestMethod): RequestBody? =
+        if (method in METHODS_REQUIRE_BODY) ByteString.EMPTY.toRequestBody() else null
 
     private fun Request.createMultipartRequestBody(): RequestBody? {
         if (parts.isEmpty()) {
@@ -155,5 +165,8 @@ class OkhttpRequestExecutor(
             logger.info(t.gray(log))
         }
     }
-}
 
+    companion object {
+        private val METHODS_REQUIRE_BODY = setOf(RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH)
+    }
+}

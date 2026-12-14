@@ -40,6 +40,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.8.9")
     implementation("org.apache.commons:commons-text:1.9")
     implementation("com.squareup.okhttp3:logging-interceptor:4.9.3")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.9.3")
     implementation("commons-validator:commons-validator:1.7")
     implementation("com.jakewharton.picnic:picnic:0.5.0")
     implementation("com.github.ajalt:mordant:1.2.1")
