@@ -1,0 +1,76 @@
+{
+  "case": "async",
+  "exitCode": 1,
+  "requests": [
+    {
+      "file": "async",
+      "name": "http.async_order",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "sync-last",
+          "passed": true
+        },
+        {
+          "name": "in-then",
+          "passed": true
+        },
+        {
+          "name": "in-async",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "async",
+      "name": "http.async_failing",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "sync passes",
+          "passed": true
+        },
+        {
+          "name": "async fails",
+          "passed": false,
+          "message": "AssertionError: async nope"
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "async",
+      "name": "http.dump_globals",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "global:thenRan=true",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "thenRan": "true"
+  }
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="17" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="17" name="redirects" failures="0" errors="0" skip="0">
+    <testcase classname="http.follow_chain" name="Response"></testcase>
+    <testcase classname="http.follow_chain" name="followed to /get"></testcase>
+    <testcase classname="http.follow_chain" name="Response Handler"></testcase>
+    <testcase classname="http.no_redirect" name="Response"></testcase>
+    <testcase classname="http.no_redirect" name="302 kept"></testcase>
+    <testcase classname="http.no_redirect" name="location relative"></testcase>
+    <testcase classname="http.no_redirect" name="Response Handler"></testcase>
+    <testcase classname="http.307_keeps_method_and_body" name="Response"></testcase>
+    <testcase classname="http.307_keeps_method_and_body" name="307 POST"></testcase>
+    <testcase classname="http.307_keeps_method_and_body" name="307 body"></testcase>
+    <testcase classname="http.307_keeps_method_and_body" name="Response Handler"></testcase>
+    <testcase classname="http.303_switches_to_GET" name="Response"></testcase>
+    <testcase classname="http.303_switches_to_GET" name="303 GET"></testcase>
+    <testcase classname="http.303_switches_to_GET" name="Response Handler"></testcase>
+    <testcase classname="http.redirect_limit" name="Response"></testcase>
+    <testcase classname="http.redirect_limit" name="limit returns last 3xx"></testcase>
+    <testcase classname="http.redirect_limit" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

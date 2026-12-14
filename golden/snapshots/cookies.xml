@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="16" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="16" name="cookies" failures="1" errors="0" skip="0">
+    <testcase classname="http.set_cookies" name="Response"></testcase>
+    <testcase classname="http.set_cookies" name="cookies after redirect"></testcase>
+    <testcase classname="http.set_cookies" name="Response Handler"></testcase>
+    <testcase classname="http.jar_sends_cookies" name="Response"></testcase>
+    <testcase classname="http.jar_sends_cookies" name="jar persists"></testcase>
+    <testcase classname="http.jar_sends_cookies" name="Response Handler"></testcase>
+    <testcase classname="http.no_cookie_jar" name="Response"></testcase>
+    <testcase classname="http.no_cookie_jar" name="existing cookies still sent"></testcase>
+    <testcase classname="http.no_cookie_jar" name="new cookie not stored">
+      <failure type="Error" message="AssertionError: {&#34;a&#34;:&#34;1&#34;,&#34;b&#34;:&#34;2&#34;,&#34;c&#34;:&#34;3&#34;}"></failure>
+    </testcase>
+    <testcase classname="http.no_cookie_jar" name="Response Handler"></testcase>
+    <testcase classname="http.explicit_cookie_header" name="Response"></testcase>
+    <testcase classname="http.explicit_cookie_header" name="manual cookie sent"></testcase>
+    <testcase classname="http.explicit_cookie_header" name="Response Handler"></testcase>
+    <testcase classname="http.dump_globals" name="Response"></testcase>
+    <testcase classname="http.dump_globals" name="global:cookieCount=2"></testcase>
+    <testcase classname="http.dump_globals" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

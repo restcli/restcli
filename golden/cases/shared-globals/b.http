@@ -1,0 +1,24 @@
+@fromA = A-{{token}}
+
+### use token
+GET {{base}}/headers
+Authorization: Bearer {{token}}
+X-From-A: {{fromA}}
+
+> {%
+client.test("token from a.http", function () { client.assert(response.body.headers.Authorization === "Bearer tok-123", response.body.headers.Authorization); });
+client.test("file var sees earlier file globals", function () { client.assert(response.body.headers["X-From-A"] === "A-tok-123", response.body.headers["X-From-A"]); });
+client.global.set("counter", client.global.get("counter") + 1);
+var o = client.global.get("obj");
+o.b = true;
+client.global.set("obj", o);
+%}
+
+### dump globals
+GET {{base}}/get
+
+> {%
+["token", "counter", "obj"].forEach(function (k) {
+  client.test("global:" + k + "=" + JSON.stringify(client.global.get(k)), function () {});
+});
+%}

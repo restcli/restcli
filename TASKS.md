@@ -142,9 +142,9 @@ restcli-only features such as `setNextRequest`).
 
 ## M7 — Golden tests against ijhttp (`golden/`)
 
-- [ ] Mock server (`golden/mockserver`, Go `httptest` on fixed port) replacing httpbin endpoints used by fixtures: `/status/{code}`, `/get`, `/post`, `/headers`, `/redirect/{n}`, `/cookies/set`, `/json`, `/xml`, `/html`, `/bytes/{n}`, `/delay/{s}`, plus `+json` content type
-- [ ] Golden cases (`golden/cases/<name>/*.http` + env files) covering: every parser syntax, env precedence, dynamic vars (assert shape only), every script API, JSON/non-JSON bodies, malformed JSON, async tests, script syntax error, exception outside test, timeout, redirects, cookies, multipart, multiple files sharing globals, failing assertions
-- [ ] `make golden-record`: start mock server, run ijhttp in Docker (`--network host` or host.docker.internal), normalise output (strip timings, ports, UUIDs) → `golden/snapshots/<case>.json` + JUnit XML; commit snapshots
+- [x] Mock server (`golden/mockserver`, Go `httptest` on fixed port) replacing httpbin endpoints used by fixtures: `/status/{code}`, `/get`, `/post`, `/headers`, `/redirect/{n}`, `/cookies/set`, `/json`, `/xml`, `/html`, `/bytes/{n}`, `/delay/{s}`, plus `+json` content type
+- [x] Golden cases (`golden/cases/<name>/*.http` + env files) covering: every parser syntax, env precedence, dynamic vars (assert shape only), every script API, JSON/non-JSON bodies, malformed JSON, async tests, script syntax error, exception outside test, timeout, redirects, cookies, multipart, multiple files sharing globals, failing assertions
+- [x] `make golden-record`: start mock server, run ijhttp in Docker (`--network host` or host.docker.internal), normalise output (strip timings, ports, UUIDs) → `golden/snapshots/<case>.json` + JUnit XML; commit snapshots
 - [ ] `make golden` / `go test ./golden/...`: run restcli binary on each case, normalise identically, compare semantically (request order, test name → pass/fail, JUnit structure, exit code, final globals)
 - [ ] Fix every divergence found in M1–M6 code; document intentional ones in `docs/ijhttp-notes.md`
 - [ ] Separate non-golden tests for `setNextRequest` (restcli-only)

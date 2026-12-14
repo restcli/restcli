@@ -1,0 +1,2 @@
+--socket-timeout=1000
+timeout.http

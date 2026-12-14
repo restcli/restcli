@@ -1,0 +1,165 @@
+{
+  "case": "script-errors",
+  "exitCode": 1,
+  "requests": [
+    {
+      "file": "errors",
+      "name": "http.failing_tests",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "passes",
+          "passed": true
+        },
+        {
+          "name": "assert with message",
+          "passed": false,
+          "message": "AssertionError: expected failure"
+        },
+        {
+          "name": "assert without message",
+          "passed": false,
+          "message": "AssertionError: Assert failed"
+        },
+        {
+          "name": "throws error",
+          "passed": false,
+          "message": "Error: boom"
+        },
+        {
+          "name": "throws string",
+          "passed": false,
+          "message": "str"
+        },
+        {
+          "name": "type error",
+          "passed": false,
+          "message": "TypeError: Cannot read property 'x' of null"
+        },
+        {
+          "name": "no function",
+          "passed": true
+        },
+        {
+          "name": "dup",
+          "passed": true
+        },
+        {
+          "name": "after failures",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "errors",
+      "name": "http.exception_outside_test",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": false,
+          "message": "Error: outside boom"
+        }
+      ]
+    },
+    {
+      "file": "errors",
+      "name": "http.syntax_error",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": false,
+          "message": "SyntaxError: <DIR>/errors.http:13:0 Expected } but found eof"
+        }
+      ]
+    },
+    {
+      "file": "errors",
+      "name": "http.reference_error",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": false,
+          "message": "ReferenceError: notDefined is not defined"
+        }
+      ]
+    },
+    {
+      "file": "errors",
+      "name": "http.assert_outside_test",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": false,
+          "message": "AssertionError: outside assert"
+        }
+      ]
+    },
+    {
+      "file": "errors",
+      "name": "http.still_runs",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "later request runs",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "errors",
+      "name": "http.dump_globals",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "global:afterFailures=\"set\"",
+          "passed": true
+        },
+        {
+          "name": "global:lastRan=true",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "afterFailures": "\"set\"",
+    "lastRan": "true"
+  }
+}

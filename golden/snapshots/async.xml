@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="12" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="12" name="async" failures="1" errors="0" skip="0">
+    <testcase classname="http.async_order" name="Response"></testcase>
+    <testcase classname="http.async_order" name="sync-last"></testcase>
+    <testcase classname="http.async_order" name="in-then"></testcase>
+    <testcase classname="http.async_order" name="in-async"></testcase>
+    <testcase classname="http.async_order" name="Response Handler"></testcase>
+    <testcase classname="http.async_failing" name="Response"></testcase>
+    <testcase classname="http.async_failing" name="sync passes"></testcase>
+    <testcase classname="http.async_failing" name="async fails">
+      <failure type="Error" message="AssertionError: async nope"></failure>
+    </testcase>
+    <testcase classname="http.async_failing" name="Response Handler"></testcase>
+    <testcase classname="http.dump_globals" name="Response"></testcase>
+    <testcase classname="http.dump_globals" name="global:thenRan=true"></testcase>
+    <testcase classname="http.dump_globals" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

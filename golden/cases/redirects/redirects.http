@@ -1,0 +1,39 @@
+### follow chain
+GET {{base}}/redirect/3
+
+> {%
+client.test("followed to /get", function () { client.assert(response.status === 200 && response.body.path === "/get", response.status + " " + JSON.stringify(response.body)); });
+%}
+
+### no redirect
+# @no-redirect
+GET {{base}}/redirect/3
+
+> {%
+client.test("302 kept", function () { client.assert(response.status === 302, String(response.status)); });
+client.test("location relative", function () { client.assert(response.headers.valueOf("Location") === "/redirect/2", response.headers.valueOf("Location")); });
+%}
+
+### 307 keeps method and body
+POST {{base}}/redirect-to?url=/anything/307&status_code=307
+Content-Type: application/json
+
+{"k": "v"}
+
+> {%
+client.test("307 POST", function () { client.assert(response.body.method === "POST" && response.body.path === "/anything/307", JSON.stringify(response.body)); });
+client.test("307 body", function () { client.assert(response.body.json !== null && response.body.json.k === "v", response.body.data); });
+%}
+
+### 303 switches to GET
+POST {{base}}/redirect-to?url=/anything/303&status_code=303
+Content-Type: text/plain
+
+payload
+
+> {% client.test("303 GET", function () { client.assert(response.body.method === "GET", response.body.method); }); %}
+
+### redirect limit
+GET {{base}}/redirect/30
+
+> {% client.test("limit returns last 3xx", function () { client.assert(response.status === 302, String(response.status)); }); %}

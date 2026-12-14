@@ -1,0 +1,274 @@
+{
+  "case": "script-api",
+  "exitCode": 1,
+  "requests": [
+    {
+      "file": "api",
+      "name": "http.response_api",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "status is number 200",
+          "passed": true
+        },
+        {
+          "name": "valueOf case-insensitive",
+          "passed": true
+        },
+        {
+          "name": "valueOf missing is null",
+          "passed": true
+        },
+        {
+          "name": "valuesOf repeated",
+          "passed": true
+        },
+        {
+          "name": "valuesOf missing empty",
+          "passed": true
+        },
+        {
+          "name": "mimeType",
+          "passed": true
+        },
+        {
+          "name": "charset empty",
+          "passed": true
+        },
+        {
+          "name": "body parsed",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "api",
+      "name": "http.charset",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "text mime",
+          "passed": true
+        },
+        {
+          "name": "charset canonical",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "api",
+      "name": "http.globals_set",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "isEmpty initially",
+          "passed": false,
+          "message": "AssertionError: not empty"
+        },
+        {
+          "name": "isEmpty after set",
+          "passed": true
+        },
+        {
+          "name": "get missing undefined",
+          "passed": true
+        },
+        {
+          "name": "null leaves unset",
+          "passed": true
+        },
+        {
+          "name": "clear removes",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "api",
+      "name": "http.globals_typed_in_next_request",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "types round-trip",
+          "passed": true
+        },
+        {
+          "name": "substituted",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "api",
+      "name": "http.pre-request_api",
+      "tests": [
+        {
+          "name": "Pre-request Handler",
+          "passed": true
+        },
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "request.variables",
+          "passed": true
+        },
+        {
+          "name": "request vars do not persist as globals",
+          "passed": true
+        },
+        {
+          "name": "global from pre-request",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "api",
+      "name": "http.clearAll",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "isEmpty after clearAll",
+          "passed": false,
+          "message": "AssertionError: not empty"
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "api",
+      "name": "http.top-level_vars_do_not_leak",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "no leak between scripts",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "api",
+      "name": "http.dump_globals",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "global:str=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:num=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:bool=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:obj=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:arr=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:author=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:tmp=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:nul=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:undef=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:fromPre=undefined",
+          "passed": true
+        },
+        {
+          "name": "global:after=\"kept\"",
+          "passed": true
+        },
+        {
+          "name": "global:obj2={\"k\":\"v\"}",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "after": "\"kept\"",
+    "arr": "undefined",
+    "author": "undefined",
+    "bool": "undefined",
+    "fromPre": "undefined",
+    "nul": "undefined",
+    "num": "undefined",
+    "obj": "undefined",
+    "obj2": "{\"k\":\"v\"}",
+    "str": "undefined",
+    "tmp": "undefined",
+    "undef": "undefined"
+  }
+}

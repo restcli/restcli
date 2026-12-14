@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="9" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="9" name="multipart" failures="0" errors="0" skip="0">
+    <testcase classname="http.multipart" name="Response"></testcase>
+    <testcase classname="http.multipart" name="form field"></testcase>
+    <testcase classname="http.multipart" name="json part"></testcase>
+    <testcase classname="http.multipart" name="file part"></testcase>
+    <testcase classname="http.multipart" name="multipart content type"></testcase>
+    <testcase classname="http.multipart" name="Response Handler"></testcase>
+    <testcase classname="http.urlencoded" name="Response"></testcase>
+    <testcase classname="http.urlencoded" name="form urlencoded"></testcase>
+    <testcase classname="http.urlencoded" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

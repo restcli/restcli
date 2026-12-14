@@ -1,0 +1,37 @@
+### multipart
+POST {{base}}/post
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="field"
+
+value {{who}}
+--WebAppBoundary
+Content-Disposition: form-data; name="json"
+Content-Type: application/json
+
+{"a": 1}
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="upload.txt"
+Content-Type: text/plain
+
+< ./data/upload.txt
+--WebAppBoundary--
+
+> {%
+client.test("form field", function () { client.assert(response.body.form.field === "value golden", JSON.stringify(response.body.form)); });
+client.test("json part", function () { client.assert(response.body.form.json === '{"a": 1}', JSON.stringify(response.body.form)); });
+client.test("file part", function () {
+  var f = response.body.files.file;
+  client.assert(f && f.filename === "upload.txt" && f.content.indexOf("uploaded golden") === 0, JSON.stringify(response.body.files));
+});
+client.test("multipart content type", function () { client.assert(response.body.headers["Content-Type"].indexOf("multipart/form-data") === 0, response.body.headers["Content-Type"]); });
+%}
+
+### urlencoded
+POST {{base}}/post
+Content-Type: application/x-www-form-urlencoded
+
+a=1&b={{who}}
+
+> {% client.test("form urlencoded", function () { client.assert(response.body.form.a === "1" && response.body.form.b === "golden", JSON.stringify(response.body.form)); }); %}

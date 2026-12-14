@@ -1,0 +1,64 @@
+### failing tests
+GET {{base}}/get
+
+> {%
+client.test("passes", function () { client.assert(true, "fine"); });
+client.test("assert with message", function () { client.assert(false, "expected failure"); });
+client.test("assert without message", function () { client.assert(false); });
+client.test("throws error", function () { throw new Error("boom"); });
+client.test("throws string", function () { throw "str"; });
+client.test("type error", function () { null.x; });
+client.test("no function");
+client.test("dup", function () {});
+client.test("dup", function () {});
+client.test("after failures", function () {});
+client.global.set("afterFailures", "set");
+%}
+
+### exception outside test
+GET {{base}}/get
+
+> {%
+client.test("dropped pass", function () {});
+throw new Error("outside boom");
+client.test("never", function () {});
+%}
+
+### syntax error
+GET {{base}}/get
+
+> {%
+client.test("x", function () {
+%}
+
+### reference error
+GET {{base}}/get
+
+> {%
+client.test("dropped too", function () {});
+notDefined.call();
+%}
+
+### assert outside test
+GET {{base}}/get
+
+> {%
+client.assert(false, "outside assert");
+%}
+
+### still runs
+GET {{base}}/get
+
+> {%
+client.test("later request runs", function () {});
+client.global.set("lastRan", true);
+%}
+
+### dump globals
+GET {{base}}/get
+
+> {%
+["afterFailures", "lastRan"].forEach(function (k) {
+  client.test("global:" + k + "=" + JSON.stringify(client.global.get(k)), function () {});
+});
+%}

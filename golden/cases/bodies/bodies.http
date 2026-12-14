@@ -1,0 +1,58 @@
+### json
+GET {{base}}/json
+
+> {%
+client.test("json object", function () { client.assert(typeof response.body === "object" && response.body.slideshow.slides.length === 2, typeof response.body); });
+%}
+
+### plus json
+GET {{base}}/plus-json
+
+> {%
+client.test("+json parsed", function () { client.assert(typeof response.body === "object" && response.body.data.id === "1", typeof response.body); });
+client.test("+json mime", function () { client.assert(response.contentType.mimeType === "application/vnd.api+json", response.contentType.mimeType); });
+%}
+
+### text
+GET {{base}}/text
+
+> {% client.test("text string", function () { client.assert(response.body === "hello text", typeof response.body); }); %}
+
+### xml
+GET {{base}}/xml
+
+> {% client.test("xml string", function () { client.assert(typeof response.body === "string" && response.body.indexOf("<slideshow") >= 0, typeof response.body); }); %}
+
+### html
+GET {{base}}/html
+
+> {% client.test("html string", function () { client.assert(typeof response.body === "string" && response.body.indexOf("<h1>Hello</h1>") >= 0, typeof response.body); }); %}
+
+### bytes
+GET {{base}}/bytes/16
+
+> {%
+client.test("binary is string", function () { client.assert(typeof response.body === "string", typeof response.body); });
+client.test("octet-stream", function () { client.assert(response.contentType.mimeType === "application/octet-stream", response.contentType.mimeType); });
+%}
+
+### malformed json
+GET {{base}}/malformed-json
+
+> {% client.test("malformed json is raw string", function () { client.assert(response.body === '{"broken": tru', String(response.body)); }); %}
+
+### empty json
+GET {{base}}/empty-json
+
+> {% client.test("empty json is null", function () { client.assert(response.body === null, JSON.stringify(response.body)); }); %}
+
+### status 404
+GET {{base}}/status/404
+
+> {%
+client.test("404 status", function () { client.assert(response.status === 404, String(response.status)); });
+client.test("404 empty body", function () { client.assert(response.body === "" || response.body === null, JSON.stringify(response.body)); });
+%}
+
+### status 500 no handler
+GET {{base}}/status/500

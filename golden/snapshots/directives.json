@@ -1,0 +1,102 @@
+{
+  "case": "directives",
+  "exitCode": 1,
+  "requests": [
+    {
+      "file": "directives",
+      "name": "http.no_redirect",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "3xx returned",
+          "passed": true
+        },
+        {
+          "name": "location",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "directives",
+      "name": "http.no_cookie_jar",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "cookie not stored before redirect",
+          "passed": false,
+          "message": "AssertionError: {\"nj\":\"1\"}"
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "directives",
+      "name": "http.after_no_cookie_jar",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "jar still empty",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "directives",
+      "name": "http.no_log",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "no-log still runs",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "directives",
+      "name": "http.combined",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "combined 302",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {}
+}

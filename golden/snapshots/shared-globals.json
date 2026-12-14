@@ -1,0 +1,77 @@
+{
+  "case": "shared-globals",
+  "exitCode": 0,
+  "requests": [
+    {
+      "file": "a",
+      "name": "http.login",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "a set globals",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "b",
+      "name": "http.use_token",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "token from a.http",
+          "passed": true
+        },
+        {
+          "name": "file var sees earlier file globals",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "b",
+      "name": "http.dump_globals",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "global:token=\"tok-123\"",
+          "passed": true
+        },
+        {
+          "name": "global:counter=2",
+          "passed": true
+        },
+        {
+          "name": "global:obj={\"from\":\"a\",\"b\":true}",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "counter": "2",
+    "obj": "{\"from\":\"a\",\"b\":true}",
+    "token": "\"tok-123\""
+  }
+}

@@ -1,0 +1,38 @@
+### no redirect
+# @no-redirect
+GET {{base}}/redirect/1
+
+> {%
+client.test("3xx returned", function () { client.assert(response.status === 302, "status " + response.status); });
+client.test("location", function () { client.assert(response.headers.valueOf("location") === "/get", response.headers.valueOf("location")); });
+%}
+
+### no cookie jar
+# @no-cookie-jar
+GET {{base}}/cookies/set?nj=1
+
+> {%
+client.test("cookie not stored before redirect", function () {
+  client.assert(response.body.cookies.nj === undefined, JSON.stringify(response.body.cookies));
+});
+%}
+
+### after no cookie jar
+GET {{base}}/cookies
+
+> {%
+client.test("jar still empty", function () { client.assert(Object.keys(response.body.cookies).length === 0, JSON.stringify(response.body.cookies)); });
+%}
+
+### no log
+# @no-log
+GET {{base}}/get?quiet=1
+
+> {% client.test("no-log still runs", function () { client.assert(response.body.args.quiet === "1"); }); %}
+
+### combined
+# @no-redirect
+# @no-log
+GET {{base}}/redirect/2
+
+> {% client.test("combined 302", function () { client.assert(response.status === 302, "status " + response.status); }); %}

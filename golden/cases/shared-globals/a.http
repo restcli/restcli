@@ -1,0 +1,12 @@
+### login
+POST {{base}}/post
+Content-Type: application/json
+
+{"token": "tok-123", "n": 1}
+
+> {%
+client.global.set("token", response.body.json.token);
+client.global.set("counter", response.body.json.n);
+client.global.set("obj", {from: "a"});
+client.test("a set globals", function () {});
+%}

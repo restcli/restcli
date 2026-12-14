@@ -1,0 +1,15 @@
+### slow
+GET {{base}}/delay/3
+
+> {%
+client.test("never runs", function () {});
+client.global.set("slowHandler", true);
+%}
+
+### fast after timeout
+GET {{base}}/get
+
+> {%
+client.test("runs after timeout", function () { client.assert(response.status === 200); });
+client.test("global:slowHandler=" + JSON.stringify(client.global.get("slowHandler")), function () {});
+%}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="16" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="16" name="directives" failures="1" errors="0" skip="0">
+    <testcase classname="http.no_redirect" name="Response"></testcase>
+    <testcase classname="http.no_redirect" name="3xx returned"></testcase>
+    <testcase classname="http.no_redirect" name="location"></testcase>
+    <testcase classname="http.no_redirect" name="Response Handler"></testcase>
+    <testcase classname="http.no_cookie_jar" name="Response"></testcase>
+    <testcase classname="http.no_cookie_jar" name="cookie not stored before redirect">
+      <failure type="Error" message="AssertionError: {&#34;nj&#34;:&#34;1&#34;}"></failure>
+    </testcase>
+    <testcase classname="http.no_cookie_jar" name="Response Handler"></testcase>
+    <testcase classname="http.after_no_cookie_jar" name="Response"></testcase>
+    <testcase classname="http.after_no_cookie_jar" name="jar still empty"></testcase>
+    <testcase classname="http.after_no_cookie_jar" name="Response Handler"></testcase>
+    <testcase classname="http.no_log" name="Response"></testcase>
+    <testcase classname="http.no_log" name="no-log still runs"></testcase>
+    <testcase classname="http.no_log" name="Response Handler"></testcase>
+    <testcase classname="http.combined" name="Response"></testcase>
+    <testcase classname="http.combined" name="combined 302"></testcase>
+    <testcase classname="http.combined" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

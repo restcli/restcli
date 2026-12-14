@@ -1,0 +1,46 @@
+### dynamic
+GET {{base}}/anything/dyn?u={{$uuid}}&u2={{$uuid}}&ru={{$random.uuid}}&ts={{$timestamp}}&iso={{$isoTimestamp}}&ri={{$randomInt}}&rint={{$random.integer(10)}}&rf={{$random.float(1,2)}}&ra={{$random.alphabetic(5)}}&ran={{$random.alphanumeric(5)}}&hex={{$random.hexadecimal(4)}}&email={{$random.email}}&unknown={{$foo}}
+X-Uuid: {{$uuid}}
+
+> {%
+var a = response.body.args;
+var uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function shape(name, cond) { client.test("shape " + name, function () { client.assert(cond, name + "=" + a[name]); }); }
+shape("u", uuid.test(a.u));
+shape("ru", uuid.test(a.ru));
+shape("u2", uuid.test(a.u2) && a.u2 !== a.u);
+shape("ts", /^\d{10}$/.test(a.ts) && Math.abs(Number(a.ts) - Date.now() / 1000) < 600);
+shape("iso", /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(a.iso));
+shape("ri", /^\d{1,3}$/.test(a.ri));
+shape("rint", /^\d$/.test(a.rint));
+shape("rf", Number(a.rf) >= 1 && Number(a.rf) < 2);
+shape("ra", /^[A-Za-z]{5}$/.test(a.ra));
+shape("ran", /^[A-Za-z0-9]{5}$/.test(a.ran));
+shape("hex", /^[0-9A-Fa-f]{4}$/.test(a.hex));
+shape("email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email));
+shape("unknown", a.unknown === "{{$foo}}");
+client.test("shape header uuid", function () { client.assert(uuid.test(response.body.headers["X-Uuid"]), response.body.headers["X-Uuid"]); });
+client.global.set("idSet", uuid.test(a.u));
+%}
+
+### body dynamic
+POST {{base}}/post
+Content-Type: application/json
+
+{"id": "{{$uuid}}", "n": {{$randomInt}}}
+
+> {%
+client.test("json body with dynamic vars", function () {
+  var j = response.body.json;
+  client.assert(j !== null && typeof j.id === "string" && j.id.length === 36 && typeof j.n === "number", response.body.data);
+});
+%}
+
+### dump globals
+GET {{base}}/get
+
+> {%
+["idSet"].forEach(function (k) {
+  client.test("global:" + k + "=" + JSON.stringify(client.global.get(k)), function () {});
+});
+%}

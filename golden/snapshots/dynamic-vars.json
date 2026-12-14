@@ -1,0 +1,115 @@
+{
+  "case": "dynamic-vars",
+  "exitCode": 0,
+  "requests": [
+    {
+      "file": "dynamic",
+      "name": "http.dynamic",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "shape u",
+          "passed": true
+        },
+        {
+          "name": "shape ru",
+          "passed": true
+        },
+        {
+          "name": "shape u2",
+          "passed": true
+        },
+        {
+          "name": "shape ts",
+          "passed": true
+        },
+        {
+          "name": "shape iso",
+          "passed": true
+        },
+        {
+          "name": "shape ri",
+          "passed": true
+        },
+        {
+          "name": "shape rint",
+          "passed": true
+        },
+        {
+          "name": "shape rf",
+          "passed": true
+        },
+        {
+          "name": "shape ra",
+          "passed": true
+        },
+        {
+          "name": "shape ran",
+          "passed": true
+        },
+        {
+          "name": "shape hex",
+          "passed": true
+        },
+        {
+          "name": "shape email",
+          "passed": true
+        },
+        {
+          "name": "shape unknown",
+          "passed": true
+        },
+        {
+          "name": "shape header uuid",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "dynamic",
+      "name": "http.body_dynamic",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "json body with dynamic vars",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "dynamic",
+      "name": "http.dump_globals",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "global:idSet=true",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "idSet": "true"
+  }
+}

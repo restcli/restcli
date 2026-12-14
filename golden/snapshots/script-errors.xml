@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="26" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="26" name="errors" failures="9" errors="0" skip="0">
+    <testcase classname="http.failing_tests" name="Response"></testcase>
+    <testcase classname="http.failing_tests" name="passes"></testcase>
+    <testcase classname="http.failing_tests" name="assert with message">
+      <failure type="Error" message="AssertionError: expected failure"></failure>
+    </testcase>
+    <testcase classname="http.failing_tests" name="assert without message">
+      <failure type="Error" message="AssertionError: Assert failed"></failure>
+    </testcase>
+    <testcase classname="http.failing_tests" name="throws error">
+      <failure type="Error" message="Error: boom"></failure>
+    </testcase>
+    <testcase classname="http.failing_tests" name="throws string">
+      <failure type="Error" message="str"></failure>
+    </testcase>
+    <testcase classname="http.failing_tests" name="type error">
+      <failure type="Error" message="TypeError: Cannot read property &#39;x&#39; of null"></failure>
+    </testcase>
+    <testcase classname="http.failing_tests" name="no function"></testcase>
+    <testcase classname="http.failing_tests" name="dup"></testcase>
+    <testcase classname="http.failing_tests" name="after failures"></testcase>
+    <testcase classname="http.failing_tests" name="Response Handler"></testcase>
+    <testcase classname="http.exception_outside_test" name="Response"></testcase>
+    <testcase classname="http.exception_outside_test" name="Response Handler">
+      <failure type="Error" message="Error: outside boom"></failure>
+    </testcase>
+    <testcase classname="http.syntax_error" name="Response"></testcase>
+    <testcase classname="http.syntax_error" name="Response Handler">
+      <failure type="Error" message="SyntaxError: &lt;DIR&gt;/errors.http:13:0 Expected } but found eof"></failure>
+    </testcase>
+    <testcase classname="http.reference_error" name="Response"></testcase>
+    <testcase classname="http.reference_error" name="Response Handler">
+      <failure type="Error" message="ReferenceError: notDefined is not defined"></failure>
+    </testcase>
+    <testcase classname="http.assert_outside_test" name="Response"></testcase>
+    <testcase classname="http.assert_outside_test" name="Response Handler">
+      <failure type="Error" message="AssertionError: outside assert"></failure>
+    </testcase>
+    <testcase classname="http.still_runs" name="Response"></testcase>
+    <testcase classname="http.still_runs" name="later request runs"></testcase>
+    <testcase classname="http.still_runs" name="Response Handler"></testcase>
+    <testcase classname="http.dump_globals" name="Response"></testcase>
+    <testcase classname="http.dump_globals" name="global:afterFailures=&#34;set&#34;"></testcase>
+    <testcase classname="http.dump_globals" name="global:lastRan=true"></testcase>
+    <testcase classname="http.dump_globals" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

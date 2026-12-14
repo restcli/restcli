@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="32" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="32" name="bodies" failures="2" errors="0" skip="0">
+    <testcase classname="http.json" name="Response"></testcase>
+    <testcase classname="http.json" name="json object"></testcase>
+    <testcase classname="http.json" name="Response Handler"></testcase>
+    <testcase classname="http.plus_json" name="Response"></testcase>
+    <testcase classname="http.plus_json" name="+json parsed"></testcase>
+    <testcase classname="http.plus_json" name="+json mime"></testcase>
+    <testcase classname="http.plus_json" name="Response Handler"></testcase>
+    <testcase classname="http.text" name="Response"></testcase>
+    <testcase classname="http.text" name="text string"></testcase>
+    <testcase classname="http.text" name="Response Handler"></testcase>
+    <testcase classname="http.xml" name="Response"></testcase>
+    <testcase classname="http.xml" name="xml string">
+      <failure type="Error" message="AssertionError: object"></failure>
+    </testcase>
+    <testcase classname="http.xml" name="Response Handler"></testcase>
+    <testcase classname="http.html" name="Response"></testcase>
+    <testcase classname="http.html" name="html string"></testcase>
+    <testcase classname="http.html" name="Response Handler"></testcase>
+    <testcase classname="http.bytes" name="Response"></testcase>
+    <testcase classname="http.bytes" name="binary is string">
+      <failure type="Error" message="AssertionError: object"></failure>
+    </testcase>
+    <testcase classname="http.bytes" name="octet-stream"></testcase>
+    <testcase classname="http.bytes" name="Response Handler"></testcase>
+    <testcase classname="http.malformed_json" name="Response"></testcase>
+    <testcase classname="http.malformed_json" name="malformed json is raw string"></testcase>
+    <testcase classname="http.malformed_json" name="Response Handler"></testcase>
+    <testcase classname="http.empty_json" name="Response"></testcase>
+    <testcase classname="http.empty_json" name="empty json is null"></testcase>
+    <testcase classname="http.empty_json" name="Response Handler"></testcase>
+    <testcase classname="http.status_404" name="Response"></testcase>
+    <testcase classname="http.status_404" name="404 status"></testcase>
+    <testcase classname="http.status_404" name="404 empty body"></testcase>
+    <testcase classname="http.status_404" name="Response Handler"></testcase>
+    <testcase classname="http.status_500_no_handler" name="Response"></testcase>
+    <testcase classname="http.status_500_no_handler" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

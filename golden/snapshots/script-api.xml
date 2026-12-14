@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="51" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="51" name="api" failures="2" errors="0" skip="0">
+    <testcase classname="http.response_api" name="Response"></testcase>
+    <testcase classname="http.response_api" name="status is number 200"></testcase>
+    <testcase classname="http.response_api" name="valueOf case-insensitive"></testcase>
+    <testcase classname="http.response_api" name="valueOf missing is null"></testcase>
+    <testcase classname="http.response_api" name="valuesOf repeated"></testcase>
+    <testcase classname="http.response_api" name="valuesOf missing empty"></testcase>
+    <testcase classname="http.response_api" name="mimeType"></testcase>
+    <testcase classname="http.response_api" name="charset empty"></testcase>
+    <testcase classname="http.response_api" name="body parsed"></testcase>
+    <testcase classname="http.response_api" name="Response Handler"></testcase>
+    <testcase classname="http.charset" name="Response"></testcase>
+    <testcase classname="http.charset" name="text mime"></testcase>
+    <testcase classname="http.charset" name="charset canonical"></testcase>
+    <testcase classname="http.charset" name="Response Handler"></testcase>
+    <testcase classname="http.globals_set" name="Response"></testcase>
+    <testcase classname="http.globals_set" name="isEmpty initially">
+      <failure type="Error" message="AssertionError: not empty"></failure>
+    </testcase>
+    <testcase classname="http.globals_set" name="isEmpty after set"></testcase>
+    <testcase classname="http.globals_set" name="get missing undefined"></testcase>
+    <testcase classname="http.globals_set" name="null leaves unset"></testcase>
+    <testcase classname="http.globals_set" name="clear removes"></testcase>
+    <testcase classname="http.globals_set" name="Response Handler"></testcase>
+    <testcase classname="http.globals_typed_in_next_request" name="Response"></testcase>
+    <testcase classname="http.globals_typed_in_next_request" name="types round-trip"></testcase>
+    <testcase classname="http.globals_typed_in_next_request" name="substituted"></testcase>
+    <testcase classname="http.globals_typed_in_next_request" name="Response Handler"></testcase>
+    <testcase classname="http.pre-request_api" name="Pre-request Handler"></testcase>
+    <testcase classname="http.pre-request_api" name="Response"></testcase>
+    <testcase classname="http.pre-request_api" name="request.variables"></testcase>
+    <testcase classname="http.pre-request_api" name="request vars do not persist as globals"></testcase>
+    <testcase classname="http.pre-request_api" name="global from pre-request"></testcase>
+    <testcase classname="http.pre-request_api" name="Response Handler"></testcase>
+    <testcase classname="http.clearAll" name="Response"></testcase>
+    <testcase classname="http.clearAll" name="isEmpty after clearAll">
+      <failure type="Error" message="AssertionError: not empty"></failure>
+    </testcase>
+    <testcase classname="http.clearAll" name="Response Handler"></testcase>
+    <testcase classname="http.top-level_vars_do_not_leak" name="Response"></testcase>
+    <testcase classname="http.top-level_vars_do_not_leak" name="no leak between scripts"></testcase>
+    <testcase classname="http.top-level_vars_do_not_leak" name="Response Handler"></testcase>
+    <testcase classname="http.dump_globals" name="Response"></testcase>
+    <testcase classname="http.dump_globals" name="global:str=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:num=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:bool=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:obj=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:arr=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:author=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:tmp=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:nul=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:undef=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:fromPre=undefined"></testcase>
+    <testcase classname="http.dump_globals" name="global:after=&#34;kept&#34;"></testcase>
+    <testcase classname="http.dump_globals" name="global:obj2={&#34;k&#34;:&#34;v&#34;}"></testcase>
+    <testcase classname="http.dump_globals" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

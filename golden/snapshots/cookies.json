@@ -1,0 +1,104 @@
+{
+  "case": "cookies",
+  "exitCode": 1,
+  "requests": [
+    {
+      "file": "cookies",
+      "name": "http.set_cookies",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "cookies after redirect",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "cookies",
+      "name": "http.jar_sends_cookies",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "jar persists",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "cookies",
+      "name": "http.no_cookie_jar",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "existing cookies still sent",
+          "passed": true
+        },
+        {
+          "name": "new cookie not stored",
+          "passed": false,
+          "message": "AssertionError: {\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"}"
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "cookies",
+      "name": "http.explicit_cookie_header",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "manual cookie sent",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "cookies",
+      "name": "http.dump_globals",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "global:cookieCount=2",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "cookieCount": "2"
+  }
+}

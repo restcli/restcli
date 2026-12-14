@@ -1,0 +1,30 @@
+### async order
+GET {{base}}/json
+
+> {%
+Promise.resolve(response.body.slideshow.title).then(function (t) {
+  client.test("in-then", function () { client.assert(t === "Sample Slide Show", t); });
+  client.global.set("thenRan", true);
+});
+(async function () {
+  var v = await Promise.resolve(response.status);
+  client.test("in-async", function () { client.assert(v === 200, String(v)); });
+})();
+client.test("sync-last", function () {});
+%}
+
+### async failing
+GET {{base}}/get
+
+> {%
+(async function () {
+  await null;
+  client.test("async fails", function () { client.assert(false, "async nope"); });
+})();
+client.test("sync passes", function () {});
+%}
+
+### dump globals
+GET {{base}}/get
+
+> {% client.test("global:thenRan=" + JSON.stringify(client.global.get("thenRan")), function () {}); %}

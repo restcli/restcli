@@ -1,0 +1,46 @@
+@fileVar = file
+@rv = file
+@composed = C-{{pub}}-{{undefinedThing}}
+
+### set global
+GET {{base}}/get
+
+> {%
+client.global.set("glob", "global");
+client.global.set("fileVar", "global");
+%}
+
+### resolve
+< {%
+request.variables.set("rv", "reqvar");
+request.variables.set("fromEnv", String(request.environment.get("pub")));
+request.variables.set("missingEnv", String(request.environment.get("nope")));
+request.variables.set("missingVar", String(request.variables.get("nope")));
+%}
+GET {{base}}/anything/env?pub={{pub}}&priv={{priv}}&vOver={{vOver}}&pOver={{pOver}}&privBeatsV={{privBeatsV}}&pFlag={{pFlag}}&onlyV={{onlyV}}&fileVar={{fileVar}}&glob={{glob}}&rv={{rv}}&num={{num}}&flag={{flag}}&composed={{composed}}&fromEnv={{fromEnv}}&missingEnv={{missingEnv}}&missingVar={{missingVar}}&spaced={{ pub }}
+X-Unresolved: {{nope}}
+
+> {%
+var a = response.body.args;
+var expect = {
+  pub: "env-pub", priv: "env-priv", vOver: "flag-V", pOver: "env-priv", privBeatsV: "env-priv",
+  pFlag: "flag-P", onlyV: "flag-V", fileVar: "file", glob: "global", rv: "reqvar", num: "7",
+  flag: "true", composed: "C-env-pub-", fromEnv: "env-pub", missingEnv: "null",
+  missingVar: "undefined", spaced: "env-pub"
+};
+Object.keys(expect).forEach(function (k) {
+  client.test("var " + k, function () { client.assert(a[k] === expect[k], k + "=" + a[k]); });
+});
+client.test("unresolved header left as-is", function () {
+  client.assert(response.body.headers["X-Unresolved"] === "{{nope}}", response.body.headers["X-Unresolved"]);
+});
+%}
+
+### dump globals
+GET {{base}}/get
+
+> {%
+["glob", "fileVar"].forEach(function (k) {
+  client.test("global:" + k + "=" + JSON.stringify(client.global.get(k)), function () {});
+});
+%}

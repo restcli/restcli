@@ -1,0 +1,136 @@
+{
+  "case": "env-precedence",
+  "exitCode": 0,
+  "requests": [
+    {
+      "file": "precedence",
+      "name": "http.set_global",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "precedence",
+      "name": "http.resolve",
+      "tests": [
+        {
+          "name": "Pre-request Handler",
+          "passed": true
+        },
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "var pub",
+          "passed": true
+        },
+        {
+          "name": "var priv",
+          "passed": true
+        },
+        {
+          "name": "var vOver",
+          "passed": true
+        },
+        {
+          "name": "var pOver",
+          "passed": true
+        },
+        {
+          "name": "var privBeatsV",
+          "passed": true
+        },
+        {
+          "name": "var pFlag",
+          "passed": true
+        },
+        {
+          "name": "var onlyV",
+          "passed": true
+        },
+        {
+          "name": "var fileVar",
+          "passed": true
+        },
+        {
+          "name": "var glob",
+          "passed": true
+        },
+        {
+          "name": "var rv",
+          "passed": true
+        },
+        {
+          "name": "var num",
+          "passed": true
+        },
+        {
+          "name": "var flag",
+          "passed": true
+        },
+        {
+          "name": "var composed",
+          "passed": true
+        },
+        {
+          "name": "var fromEnv",
+          "passed": true
+        },
+        {
+          "name": "var missingEnv",
+          "passed": true
+        },
+        {
+          "name": "var missingVar",
+          "passed": true
+        },
+        {
+          "name": "var spaced",
+          "passed": true
+        },
+        {
+          "name": "unresolved header left as-is",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "precedence",
+      "name": "http.dump_globals",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "global:glob=\"global\"",
+          "passed": true
+        },
+        {
+          "name": "global:fileVar=\"global\"",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "fileVar": "\"global\"",
+    "glob": "\"global\""
+  }
+}

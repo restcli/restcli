@@ -1,0 +1,105 @@
+{
+  "case": "redirects",
+  "exitCode": 0,
+  "requests": [
+    {
+      "file": "redirects",
+      "name": "http.follow_chain",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "followed to /get",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "redirects",
+      "name": "http.no_redirect",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "302 kept",
+          "passed": true
+        },
+        {
+          "name": "location relative",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "redirects",
+      "name": "http.307_keeps_method_and_body",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "307 POST",
+          "passed": true
+        },
+        {
+          "name": "307 body",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "redirects",
+      "name": "http.303_switches_to_GET",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "303 GET",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "redirects",
+      "name": "http.redirect_limit",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "limit returns last 3xx",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {}
+}

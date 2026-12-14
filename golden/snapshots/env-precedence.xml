@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="27" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="27" name="precedence" failures="0" errors="0" skip="0">
+    <testcase classname="http.set_global" name="Response"></testcase>
+    <testcase classname="http.set_global" name="Response Handler"></testcase>
+    <testcase classname="http.resolve" name="Pre-request Handler"></testcase>
+    <testcase classname="http.resolve" name="Response"></testcase>
+    <testcase classname="http.resolve" name="var pub"></testcase>
+    <testcase classname="http.resolve" name="var priv"></testcase>
+    <testcase classname="http.resolve" name="var vOver"></testcase>
+    <testcase classname="http.resolve" name="var pOver"></testcase>
+    <testcase classname="http.resolve" name="var privBeatsV"></testcase>
+    <testcase classname="http.resolve" name="var pFlag"></testcase>
+    <testcase classname="http.resolve" name="var onlyV"></testcase>
+    <testcase classname="http.resolve" name="var fileVar"></testcase>
+    <testcase classname="http.resolve" name="var glob"></testcase>
+    <testcase classname="http.resolve" name="var rv"></testcase>
+    <testcase classname="http.resolve" name="var num"></testcase>
+    <testcase classname="http.resolve" name="var flag"></testcase>
+    <testcase classname="http.resolve" name="var composed"></testcase>
+    <testcase classname="http.resolve" name="var fromEnv"></testcase>
+    <testcase classname="http.resolve" name="var missingEnv"></testcase>
+    <testcase classname="http.resolve" name="var missingVar"></testcase>
+    <testcase classname="http.resolve" name="var spaced"></testcase>
+    <testcase classname="http.resolve" name="unresolved header left as-is"></testcase>
+    <testcase classname="http.resolve" name="Response Handler"></testcase>
+    <testcase classname="http.dump_globals" name="Response"></testcase>
+    <testcase classname="http.dump_globals" name="global:glob=&#34;global&#34;"></testcase>
+    <testcase classname="http.dump_globals" name="global:fileVar=&#34;global&#34;"></testcase>
+    <testcase classname="http.dump_globals" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

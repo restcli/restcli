@@ -1,0 +1,42 @@
+{
+  "case": "timeout",
+  "exitCode": 1,
+  "requests": [
+    {
+      "file": "timeout",
+      "name": "http.slow",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": false,
+          "message": "io.netty.handler.timeout.ReadTimeoutException"
+        }
+      ]
+    },
+    {
+      "file": "timeout",
+      "name": "http.fast_after_timeout",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "runs after timeout",
+          "passed": true
+        },
+        {
+          "name": "global:slowHandler=undefined",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "slowHandler": "undefined"
+  }
+}

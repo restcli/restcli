@@ -260,3 +260,20 @@ Record each finding with the ijhttp version it was checked against.
     restcli-only cases: an unparsable file → testcase `Parse` (failed), an aborted file
     (setNextRequest step limit, Ctrl-C) → testcase `Run` (failed); a failed pre-request
     script → only `Pre-request Handler` (failed), the request is not sent.
+
+### Golden recording (M7)
+
+- **ijhttp version**: 2026.3 (Docker `jetbrains/intellij-http-client`)
+- **Command / fixture**: `make golden-record` (cases in `golden/cases/`, snapshots in
+  `golden/snapshots/`).
+- **Observed behaviour** (new findings, not yet matched by restcli):
+  - `response.body` for `application/xml` and `application/octet-stream` is an **object**
+    (`typeof` → `"object"`), not a string; `text/plain` / `text/html` are strings.
+  - `@no-cookie-jar`: cookies set by a 3xx response **are** sent on the followed redirect
+    hop (`/cookies/set?c=3` → `/cookies` sees `c`), but are not kept in the jar afterwards.
+  - `client.global.isEmpty()` returned `false` both before any `set` and right after
+    `clearAll()` (the stored keys are gone: `get` → `undefined`).
+  - Read timeout → only a `Response` testcase failed with
+    `io.netty.handler.timeout.ReadTimeoutException`; script syntax errors carry a GraalJS
+    message (`SyntaxError: <file>:13:0 Expected } but found eof`).
+- **restcli decision**: decided in the M7 comparison step.

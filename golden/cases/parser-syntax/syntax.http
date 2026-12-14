@@ -1,0 +1,106 @@
+// Parser coverage: naming, request line forms, URL continuation, headers, body
+// comments, body files, external scripts, comments between requests.
+
+### Title one
+GET {{base}}/get?a=1
+
+> {%
+client.test("title-named status", function() { client.assert(response.status === 200, "status " + response.status); });
+client.test("query a", function() { client.assert(response.body.args.a === "1", "a=" + response.body.args.a); });
+%}
+
+###
+# @name=eqname
+{{base}}/anything/eq
+
+> {%
+client.test("default method is GET", function() { client.assert(response.body.method === "GET", response.body.method); });
+client.test("path", function() { client.assert(response.body.path === "/anything/eq", response.body.path); });
+%}
+
+###
+# @name spacename
+GET {{base}}/anything/cont
+    ?x=1
+    &y=2
+
+> {%
+client.test("continuation joined", function() {
+  client.assert(response.body.args.x === "1" && response.body.args.y === "2", JSON.stringify(response.body.args));
+});
+%}
+
+### headers and body
+# a comment line
+// another comment
+POST {{base}}/post HTTP/1.1
+Content-Type: text/plain
+X-One: 1
+X-Two: two words
+
+line1
+# hash comment
+// slash comment
+line4
+
+> {%
+client.test("headers sent", function() {
+  client.assert(response.body.headers["X-One"] === "1", "X-One");
+  client.assert(response.body.headers["X-Two"] === "two words", "X-Two");
+});
+client.test("body comments kept", function() {
+  client.assert(response.body.data === "line1\n# hash comment\n// slash comment\nline4", JSON.stringify(response.body.data));
+});
+%}
+
+### body file
+POST {{base}}/post
+Content-Type: text/plain
+
+< ./data/body.txt
+
+> {%
+client.test("file body substituted", function() {
+  client.assert(response.body.data === "file body base-set\n", JSON.stringify(response.body.data));
+});
+%}
+
+### json body
+PUT {{base}}/put
+Content-Type: application/json
+
+{
+  "name": "restcli",
+  "n": 3
+}
+
+> {%
+client.test("json echoed", function() { client.assert(response.body.json.n === 3 && response.body.method === "PUT", JSON.stringify(response.body.json)); });
+%}
+
+### external handler
+GET {{base}}/json
+
+> ./scripts/handler.js
+
+### methods
+DELETE {{base}}/delete
+
+> {% client.test("delete", function() { client.assert(response.body.method === "DELETE"); }); %}
+
+###
+PATCH {{base}}/patch
+Content-Type: application/json
+
+{"p": true}
+
+> {% client.test("unnamed patch", function() { client.assert(response.body.json.p === true); }); %}
+
+### dump globals
+GET {{base}}/get
+
+> {%
+["fromExternal"].forEach(function (k) {
+  client.test("global:" + k + "=" + JSON.stringify(client.global.get(k)), function () {});
+});
+%}

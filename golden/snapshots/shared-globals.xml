@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="12" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="3" name="a" failures="0" errors="0" skip="0">
+    <testcase classname="http.login" name="Response"></testcase>
+    <testcase classname="http.login" name="a set globals"></testcase>
+    <testcase classname="http.login" name="Response Handler"></testcase>
+  </testsuite>
+  <testsuite tests="9" name="b" failures="0" errors="0" skip="0">
+    <testcase classname="http.use_token" name="Response"></testcase>
+    <testcase classname="http.use_token" name="token from a.http"></testcase>
+    <testcase classname="http.use_token" name="file var sees earlier file globals"></testcase>
+    <testcase classname="http.use_token" name="Response Handler"></testcase>
+    <testcase classname="http.dump_globals" name="Response"></testcase>
+    <testcase classname="http.dump_globals" name="global:token=&#34;tok-123&#34;"></testcase>
+    <testcase classname="http.dump_globals" name="global:counter=2"></testcase>
+    <testcase classname="http.dump_globals" name="global:obj={&#34;from&#34;:&#34;a&#34;,&#34;b&#34;:true}"></testcase>
+    <testcase classname="http.dump_globals" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

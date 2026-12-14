@@ -1,0 +1,4 @@
+# -V base=... is prepended by the golden runner
+-V
+bodyVar=base-set
+syntax.http

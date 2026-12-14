@@ -1,0 +1,55 @@
+{
+  "case": "multipart",
+  "exitCode": 0,
+  "requests": [
+    {
+      "file": "multipart",
+      "name": "http.multipart",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "form field",
+          "passed": true
+        },
+        {
+          "name": "json part",
+          "passed": true
+        },
+        {
+          "name": "file part",
+          "passed": true
+        },
+        {
+          "name": "multipart content type",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "multipart",
+      "name": "http.urlencoded",
+      "tests": [
+        {
+          "name": "Response",
+          "passed": true
+        },
+        {
+          "name": "form urlencoded",
+          "passed": true
+        },
+        {
+          "name": "Response Handler",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "globals": {}
+}

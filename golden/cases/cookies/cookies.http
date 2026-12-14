@@ -1,0 +1,40 @@
+### set cookies
+GET {{base}}/cookies/set?a=1&b=2
+
+> {%
+client.test("cookies after redirect", function () { client.assert(response.body.cookies.a === "1" && response.body.cookies.b === "2", JSON.stringify(response.body.cookies)); });
+%}
+
+### jar sends cookies
+GET {{base}}/cookies
+
+> {%
+client.test("jar persists", function () { client.assert(response.body.cookies.a === "1", JSON.stringify(response.body.cookies)); });
+client.global.set("cookieCount", Object.keys(response.body.cookies).length);
+%}
+
+### no cookie jar
+# @no-cookie-jar
+GET {{base}}/cookies/set?c=3
+
+> {%
+client.test("existing cookies still sent", function () { client.assert(response.body.cookies.a === "1", JSON.stringify(response.body.cookies)); });
+client.test("new cookie not stored", function () { client.assert(response.body.cookies.c === undefined, JSON.stringify(response.body.cookies)); });
+%}
+
+### explicit cookie header
+GET {{base}}/cookies
+Cookie: manual=m
+
+> {%
+client.test("manual cookie sent", function () { client.assert(response.body.cookies.manual === "m", JSON.stringify(response.body.cookies)); });
+%}
+
+### dump globals
+GET {{base}}/get
+
+> {%
+["cookieCount"].forEach(function (k) {
+  client.test("global:" + k + "=" + JSON.stringify(client.global.get(k)), function () {});
+});
+%}

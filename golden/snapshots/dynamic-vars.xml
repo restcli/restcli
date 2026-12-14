@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="22" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="22" name="dynamic" failures="0" errors="0" skip="0">
+    <testcase classname="http.dynamic" name="Response"></testcase>
+    <testcase classname="http.dynamic" name="shape u"></testcase>
+    <testcase classname="http.dynamic" name="shape ru"></testcase>
+    <testcase classname="http.dynamic" name="shape u2"></testcase>
+    <testcase classname="http.dynamic" name="shape ts"></testcase>
+    <testcase classname="http.dynamic" name="shape iso"></testcase>
+    <testcase classname="http.dynamic" name="shape ri"></testcase>
+    <testcase classname="http.dynamic" name="shape rint"></testcase>
+    <testcase classname="http.dynamic" name="shape rf"></testcase>
+    <testcase classname="http.dynamic" name="shape ra"></testcase>
+    <testcase classname="http.dynamic" name="shape ran"></testcase>
+    <testcase classname="http.dynamic" name="shape hex"></testcase>
+    <testcase classname="http.dynamic" name="shape email"></testcase>
+    <testcase classname="http.dynamic" name="shape unknown"></testcase>
+    <testcase classname="http.dynamic" name="shape header uuid"></testcase>
+    <testcase classname="http.dynamic" name="Response Handler"></testcase>
+    <testcase classname="http.body_dynamic" name="Response"></testcase>
+    <testcase classname="http.body_dynamic" name="json body with dynamic vars"></testcase>
+    <testcase classname="http.body_dynamic" name="Response Handler"></testcase>
+    <testcase classname="http.dump_globals" name="Response"></testcase>
+    <testcase classname="http.dump_globals" name="global:idSet=true"></testcase>
+    <testcase classname="http.dump_globals" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>

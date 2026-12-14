@@ -1,0 +1,105 @@
+### response api
+GET {{base}}/response-headers?X-Multi=a&X-Multi=b&X-Single=one
+
+> {%
+client.test("status is number 200", function () { client.assert(response.status === 200 && typeof response.status === "number", String(response.status)); });
+client.test("valueOf case-insensitive", function () { client.assert(response.headers.valueOf("x-single") === "one", response.headers.valueOf("x-single")); });
+client.test("valueOf missing is null", function () { client.assert(response.headers.valueOf("X-Missing") === null, String(response.headers.valueOf("X-Missing"))); });
+client.test("valuesOf repeated", function () { client.assert(JSON.stringify(response.headers.valuesOf("X-MULTI")) === '["a","b"]', JSON.stringify(response.headers.valuesOf("X-MULTI"))); });
+client.test("valuesOf missing empty", function () { client.assert(response.headers.valuesOf("X-Missing").length === 0, "len"); });
+client.test("mimeType", function () { client.assert(response.contentType.mimeType === "application/json", response.contentType.mimeType); });
+client.test("charset empty", function () { client.assert(response.contentType.charset === "", JSON.stringify(response.contentType.charset)); });
+client.test("body parsed", function () { client.assert(response.body["X-Single"] === "one", JSON.stringify(response.body)); });
+client.assert(true, "outside assert passes");
+client.log("log", 1, {a: 1});
+%}
+
+### charset
+GET {{base}}/text
+
+> {%
+client.test("text mime", function () { client.assert(response.contentType.mimeType === "text/plain", response.contentType.mimeType); });
+client.test("charset canonical", function () { client.assert(response.contentType.charset === "UTF-8", response.contentType.charset); });
+%}
+
+### globals set
+GET {{base}}/json
+
+> {%
+client.test("isEmpty initially", function () { client.assert(client.global.isEmpty() === true, "not empty"); });
+client.global.set("str", "s");
+client.global.set("num", 42);
+client.global.set("bool", false);
+client.global.set("obj", {a: 1, nested: {b: [1, 2]}});
+client.global.set("arr", [1, "two", null]);
+client.global.set("author", response.body.slideshow.author);
+client.global.set("tmp", "x");
+client.global.set("nul", null);
+client.global.set("undef", undefined);
+client.test("isEmpty after set", function () { client.assert(client.global.isEmpty() === false, "empty"); });
+client.test("get missing undefined", function () { client.assert(client.global.get("missing") === undefined, String(client.global.get("missing"))); });
+client.test("null leaves unset", function () { client.assert(client.global.get("nul") == null, String(client.global.get("nul"))); });
+client.global.clear("tmp");
+client.test("clear removes", function () { client.assert(client.global.get("tmp") === undefined, String(client.global.get("tmp"))); });
+%}
+
+### globals typed in next request
+GET {{base}}/get?str={{str}}&num={{num}}&bool={{bool}}
+
+> {%
+client.test("types round-trip", function () {
+  client.assert(typeof client.global.get("num") === "number" && client.global.get("num") === 42, "num");
+  client.assert(client.global.get("bool") === false, "bool");
+  client.assert(client.global.get("obj").nested.b[1] === 2, "obj");
+  client.assert(Array.isArray(client.global.get("arr")) && client.global.get("arr")[1] === "two", "arr");
+});
+client.test("substituted", function () {
+  var a = response.body.args;
+  client.assert(a.str === "s" && a.num === "42" && a.bool === "false", JSON.stringify(a));
+});
+%}
+
+### pre-request api
+< {%
+request.variables.set("pv", "pre-" + client.global.get("str"));
+request.variables.set("pv2", request.variables.get("pv") + "-again");
+client.global.set("fromPre", "yes");
+client.log("pre log");
+%}
+GET {{base}}/get?pv={{pv}}&pv2={{pv2}}
+
+> {%
+client.test("request.variables", function () {
+  client.assert(response.body.args.pv === "pre-s" && response.body.args.pv2 === "pre-s-again", JSON.stringify(response.body.args));
+});
+client.test("request vars do not persist as globals", function () { client.assert(client.global.get("pv") === undefined, "pv leaked"); });
+client.test("global from pre-request", function () { client.assert(client.global.get("fromPre") === "yes", "fromPre"); });
+%}
+
+### clearAll
+GET {{base}}/get
+
+> {%
+client.global.clearAll();
+client.test("isEmpty after clearAll", function () { client.assert(client.global.isEmpty() === true, "not empty"); });
+client.global.set("after", "kept");
+client.global.set("obj2", {k: "v"});
+%}
+
+### top-level vars do not leak
+GET {{base}}/get
+
+> {%
+var leaked = typeof leakMe;
+var leakMe = 1;
+client.test("no leak between scripts", function () { client.assert(leaked === "undefined", leaked); });
+%}
+
+### dump globals
+GET {{base}}/get
+
+> {%
+["str", "num", "bool", "obj", "arr", "author", "tmp", "nul", "undef", "fromPre", "after", "obj2"].forEach(function (k) {
+  client.test("global:" + k + "=" + JSON.stringify(client.global.get(k)), function () {});
+});
+%}

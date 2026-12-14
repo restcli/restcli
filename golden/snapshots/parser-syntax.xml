@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="33" name="IntelliJ IDEA HTTP Client">
+  <testsuite tests="33" name="syntax" failures="0" errors="0" skip="0">
+    <testcase classname="http.Title_one" name="Response"></testcase>
+    <testcase classname="http.Title_one" name="title-named status"></testcase>
+    <testcase classname="http.Title_one" name="query a"></testcase>
+    <testcase classname="http.Title_one" name="Response Handler"></testcase>
+    <testcase classname="http.eqname" name="Response"></testcase>
+    <testcase classname="http.eqname" name="default method is GET"></testcase>
+    <testcase classname="http.eqname" name="path"></testcase>
+    <testcase classname="http.eqname" name="Response Handler"></testcase>
+    <testcase classname="http.spacename" name="Response"></testcase>
+    <testcase classname="http.spacename" name="continuation joined"></testcase>
+    <testcase classname="http.spacename" name="Response Handler"></testcase>
+    <testcase classname="http.headers_and_body" name="Response"></testcase>
+    <testcase classname="http.headers_and_body" name="headers sent"></testcase>
+    <testcase classname="http.headers_and_body" name="body comments kept"></testcase>
+    <testcase classname="http.headers_and_body" name="Response Handler"></testcase>
+    <testcase classname="http.body_file" name="Response"></testcase>
+    <testcase classname="http.body_file" name="file body substituted"></testcase>
+    <testcase classname="http.body_file" name="Response Handler"></testcase>
+    <testcase classname="http.json_body" name="Response"></testcase>
+    <testcase classname="http.json_body" name="json echoed"></testcase>
+    <testcase classname="http.json_body" name="Response Handler"></testcase>
+    <testcase classname="http.external_handler" name="Response"></testcase>
+    <testcase classname="http.external_handler" name="external script ran"></testcase>
+    <testcase classname="http.external_handler" name="Response Handler"></testcase>
+    <testcase classname="http.methods" name="Response"></testcase>
+    <testcase classname="http.methods" name="delete"></testcase>
+    <testcase classname="http.methods" name="Response Handler"></testcase>
+    <testcase classname="http._9" name="Response"></testcase>
+    <testcase classname="http._9" name="unnamed patch"></testcase>
+    <testcase classname="http._9" name="Response Handler"></testcase>
+    <testcase classname="http.dump_globals" name="Response"></testcase>
+    <testcase classname="http.dump_globals" name="global:fromExternal=&#34;Yours Truly&#34;"></testcase>
+    <testcase classname="http.dump_globals" name="Response Handler"></testcase>
+  </testsuite>
+</testsuites>
