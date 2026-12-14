@@ -72,12 +72,12 @@ restcli-only features such as `setNextRequest`).
 
 ## M0 — Scaffold
 
-- [ ] `go mod init github.com/restcli/restcli`, add goja dependency
-- [ ] Create package layout listed above with doc.go stubs; `cmd/restcli/main.go` prints version
-- [ ] `Makefile` with `build`, `test`, `lint` (go vet), `golden` targets (golden may be a stub)
-- [ ] New GitHub Actions workflow `go.yml`: build + vet + test on ubuntu/macos/windows
-- [ ] `.gitignore` entries for Go build output (`/dist`, `/bin`)
-- [ ] `docs/ijhttp-notes.md` created (empty template)
+- [x] `go mod init github.com/restcli/restcli`, add goja dependency (pinned to goja 447a94b, last commit requiring Go 1.25; newer goja needs Go 1.26)
+- [x] Create package layout listed above with doc.go stubs; `cmd/restcli/main.go` prints version
+- [x] `Makefile` with `build`, `test`, `lint` (go vet), `golden` targets (golden may be a stub)
+- [x] New GitHub Actions workflow `go.yml`: build + vet + test on ubuntu/macos/windows
+- [x] `.gitignore` entries for Go build output (`/dist`, `/bin`)
+- [x] `docs/ijhttp-notes.md` created (empty template)
 
 ## M1 — Parser (`internal/parser`)
 
