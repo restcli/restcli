@@ -41,6 +41,13 @@ class EnvironmentVariableInjectorTest {
     }
 
     @Test
+    fun inject_variables_with_spaces_inside_braces() {
+        val input = "{{ username }}:{{ \$uuid }}"
+        val result = environmentVariableInjector.inject(input, NORMAL_ENVIRONMENT)
+        assertThat(result).isEqualTo("admin:${FakeDynamicVariableProvider.FAKE_UUID}")
+    }
+
+    @Test
     @DisplayName("Obfuscate private variable")
     fun obfuscatePrivateVariable() {
         val input = "Authorization: Basic {{username}} {{password}}"

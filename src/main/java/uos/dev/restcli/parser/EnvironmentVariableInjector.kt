@@ -27,7 +27,7 @@ class EnvironmentVariableInjectorImpl(
         val matches = VARIABLE_REGEX.findAll(source).toList()
         // MUST replace variable string reversed for keeping match index.
         matches.asReversed().forEach {
-            val variableName = it.groupValues[VARIABLE_GROUP_INDEX]
+            val variableName = it.groupValues[VARIABLE_GROUP_INDEX].trim()
             val variableValue = obtainVariableValue(variableName, *environments)
             if (variableValue is VariableValue.Value) {
                 result = result.replaceRange(it.range, variableValue.value)
@@ -45,7 +45,7 @@ class EnvironmentVariableInjectorImpl(
         return if (matches.isNotEmpty()) {
             // MUST replace variable string reversed for keeping match index.
             matches.asReversed().forEach {
-                val variableName = it.groupValues[VARIABLE_GROUP_INDEX]
+                val variableName = it.groupValues[VARIABLE_GROUP_INDEX].trim()
                 val variableValue = obtainVariableValue(variableName, *environments)
                 if (variableValue is VariableValue.Value) {
                     result = result.replaceRange(it.range, variableValue.value)
