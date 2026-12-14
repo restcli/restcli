@@ -5,7 +5,7 @@ LDFLAGS := -s -w -X main.version=$(VERSION)
 # Binary size budget (20 MB).
 MAX_SIZE := 20000000
 
-.PHONY: build test lint golden golden-record mockserver clean
+.PHONY: build test lint golden golden-record mockserver dist docker clean
 
 build:
 	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/restcli
@@ -33,6 +33,13 @@ golden-record:
 # Run the golden mock server in the foreground (for manual runs).
 mockserver:
 	$(GO) run ./golden/mockserver
+
+# Local release dry-run (needs goreleaser v2): cross-builds all targets into dist/.
+dist:
+	goreleaser release --snapshot --clean
+
+docker:
+	docker build --build-arg VERSION=$(VERSION) -t restcli:$(VERSION) .
 
 clean:
 	rm -rf bin dist

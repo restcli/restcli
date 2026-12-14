@@ -1,0 +1,57 @@
+# GoReleaser config (v2). Release: push a tag `v*` (see .github/workflows/release.yml).
+# Local check: goreleaser check && goreleaser release --snapshot --clean
+version: 2
+
+project_name: restcli
+
+before:
+  hooks:
+    - go mod tidy -diff
+    - go vet ./...
+
+builds:
+  - id: restcli
+    main: ./cmd/restcli
+    binary: restcli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+
+archives:
+  - id: restcli
+    ids: [restcli]
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    # restcli_<version>_<os>_<arch>.tar.gz — brew/package.sh relies on this name.
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "0.0.0-SNAPSHOT-{{ .ShortCommit }}"
+
+changelog:
+  use: git
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+
+release:
+  draft: false
+  prerelease: auto

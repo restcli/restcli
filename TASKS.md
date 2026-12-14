@@ -154,10 +154,10 @@ restcli-only features such as `setNextRequest`).
 
 ## M8 — Release
 
-- [ ] `.goreleaser.yaml`: linux/darwin/windows × amd64/arm64, `CGO_ENABLED=0`, `-trimpath -ldflags "-s -w -X main.version=..."`
-- [ ] Replace `auto_release*.yml` workflows with a goreleaser workflow on tag `v*`
-- [ ] Update `brew/restcli` formula and `brew/package.sh` for Go binaries
-- [ ] Update `Dockerfile` to a scratch/distroless image with the static binary
+- [x] `.goreleaser.yaml`: linux/darwin/windows × amd64/arm64, `CGO_ENABLED=0`, `-trimpath -ldflags "-s -w -X main.version=..."`
+- [x] Replace `auto_release*.yml` workflows with a goreleaser workflow on tag `v*`
+- [x] Update `brew/restcli` formula and `brew/package.sh` for Go binaries
+- [x] Update `Dockerfile` to a scratch/distroless image with the static binary
 
 ## M9 — Cut over
 
