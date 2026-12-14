@@ -79,6 +79,11 @@ func TestResponseBody(t *testing.T) {
 		{"text/json is text", "text/json", `[1]`, `response.body === "[1]"`},
 		{"text", "text/plain", `hello`, `response.body === "hello"`},
 		{"xml", "application/xml", `<a/>`, `response.body === "<a/>"`},
+		{"octet-stream is byte array", "application/octet-stream", "\x00\xff\x41", `Array.isArray(response.body) && JSON.stringify(response.body) === "[0,255,65]"`},
+		{"image is byte array", "image/png", "AB", `Array.isArray(response.body) && response.body[0] === 65`},
+		{"svg+xml is text", "image/svg+xml", "<svg/>", `response.body === "<svg/>"`},
+		{"javascript is text", "application/javascript", "x()", `response.body === "x()"`},
+		{"form is text", "application/x-www-form-urlencoded", "a=1", `response.body === "a=1"`},
 		{"no content type", "", `{"a":1}`, `response.body === '{"a":1}' && response.contentType.mimeType === ""`},
 	}
 	for _, c := range cases {

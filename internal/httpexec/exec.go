@@ -134,9 +134,11 @@ func (e *Executor) Do(ctx context.Context, req *env.Request) (*Response, error) 
 		CheckRedirect: e.checkRedirect(req.Directives),
 	}
 	if req.Directives.NoCookieJar {
-		// ijhttp: @no-cookie-jar stops storing cookies from the response; cookies
-		// already in the jar are still sent.
-		client.Jar = sendOnlyJar{e.jar}
+		// ijhttp: @no-cookie-jar does not store response cookies in the run's jar;
+		// cookies already in the jar are still sent, and cookies set during this
+		// request's redirect chain are sent on the following hops.
+		tmp, _ := cookiejar.New(nil)
+		client.Jar = overlayJar{shared: e.jar, local: tmp}
 	}
 	start := time.Now()
 	resp, err := client.Do(hreq)
@@ -269,10 +271,27 @@ func escapeQuery(q string) string {
 	return b.String()
 }
 
-// sendOnlyJar adds stored cookies to requests but discards Set-Cookie.
-type sendOnlyJar struct{ http.CookieJar }
+// overlayJar sends the shared jar's cookies plus cookies set during the current
+// request (kept in local, which is discarded afterwards); the shared jar is never
+// written. Local cookies win over shared ones with the same name.
+type overlayJar struct{ shared, local http.CookieJar }
 
-func (sendOnlyJar) SetCookies(*url.URL, []*http.Cookie) {}
+func (j overlayJar) SetCookies(u *url.URL, cs []*http.Cookie) { j.local.SetCookies(u, cs) }
+
+func (j overlayJar) Cookies(u *url.URL) []*http.Cookie {
+	local := j.local.Cookies(u)
+	seen := make(map[string]bool, len(local))
+	for _, c := range local {
+		seen[c.Name] = true
+	}
+	out := local
+	for _, c := range j.shared.Cookies(u) {
+		if !seen[c.Name] {
+			out = append(out, c)
+		}
+	}
+	return out
+}
 
 // readTimeoutConn applies the socket timeout to every individual read, like a
 // Java/Netty socket read timeout.

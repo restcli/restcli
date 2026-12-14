@@ -309,8 +309,16 @@ func (s *session) installResponse(r *httpexec.Response) {
 }
 
 // responseBody follows ijhttp: application/json and */*+json bodies are parsed
-// (empty → null, malformed → the raw string); everything else is a string.
+// (empty → null, malformed → the raw string); binary media types (isBinaryMime)
+// are an array of byte values 0–255; everything else (incl. XML) is a string.
 func (s *session) responseBody(r *httpexec.Response) goja.Value {
+	if isBinaryMime(r.MimeType) {
+		arr := make([]any, len(r.Body))
+		for i, b := range r.Body {
+			arr[i] = int64(b)
+		}
+		return s.vm.NewArray(arr...)
+	}
 	text := bodyString(r.Body)
 	if !isJSONMime(r.MimeType) {
 		return s.vm.ToValue(text)
@@ -331,6 +339,36 @@ func (s *session) responseBody(r *httpexec.Response) goja.Value {
 
 func isJSONMime(m string) bool {
 	return m == "application/json" || (strings.HasSuffix(m, "+json") && strings.Contains(m, "/"))
+}
+
+// textApplication lists application/* subtypes treated as text (string body).
+var textApplication = map[string]bool{
+	"javascript": true, "ecmascript": true, "x-javascript": true, "x-www-form-urlencoded": true,
+	"yaml": true, "x-yaml": true, "graphql": true, "x-ndjson": true, "ndjson": true,
+	"toml": true, "sql": true, "csv": true, "x-sh": true, "x-httpd-php": true, "problem+json": true,
+	"xhtml+xml": true, "rtf": true, "jsonl": true, "json-seq": true, "x-tex": true,
+}
+
+// isBinaryMime reports whether a response body is exposed as a byte array:
+// image/*, audio/*, video/*, font/*, multipart/* and application/* except JSON,
+// XML and known text formats (ijhttp exposes these as an array of bytes). A
+// missing or unknown top-level type stays a string.
+func isBinaryMime(m string) bool {
+	top, sub, ok := strings.Cut(strings.ToLower(m), "/")
+	if !ok || strings.HasSuffix(sub, "+xml") || strings.HasSuffix(sub, "+json") {
+		return false
+	}
+	switch top {
+	case "image", "audio", "video", "font", "multipart":
+		return true
+	case "application":
+		if sub == "json" || sub == "xml" || strings.HasSuffix(sub, "+json") || strings.HasSuffix(sub, "+xml") ||
+			strings.HasSuffix(sub, "+yaml") || textApplication[sub] {
+			return false
+		}
+		return true
+	}
+	return false
 }
 
 func bodyString(b []byte) string {

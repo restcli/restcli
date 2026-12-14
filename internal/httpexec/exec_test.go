@@ -106,6 +106,9 @@ func TestCookies(t *testing.T) {
 		if v := r.URL.Query().Get("set"); v != "" {
 			http.SetCookie(w, &http.Cookie{Name: v, Value: "1", Path: "/"})
 		}
+		if to := r.URL.Query().Get("to"); to != "" {
+			http.Redirect(w, r, to, http.StatusFound)
+		}
 	}))
 	defer srv.Close()
 
@@ -117,8 +120,9 @@ func TestCookies(t *testing.T) {
 	step("/b", false)
 	step("/c?set=other", true) // not stored, but sid is still sent
 	step("/d", true)
+	step("/r?set=hop&to=/r2", true) // hop cookie sent on the redirect, not stored
 	step("/e", false)
-	want := []string{"/a=", "/b=sid=1", "/c=sid=1", "/d=sid=1", "/e=sid=1"}
+	want := []string{"/a=", "/b=sid=1", "/c=sid=1", "/d=sid=1", "/r=sid=1", "/r2=hop=1; sid=1", "/e=sid=1"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Fatalf("cookies:\n got %v\nwant %v", got, want)
 	}
