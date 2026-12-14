@@ -4,10 +4,14 @@ import com.github.ajalt.mordant.TermColors
 import mu.KotlinLogging
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.ResponseBody.Companion.asResponseBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.internal.tls.OkHostnameVerifier
 import okhttp3.logging.HttpLoggingInterceptor
 import okio.ByteString
+import okio.GzipSource
+import okio.InflaterSource
+import okio.buffer
 import org.apache.commons.validator.routines.RegexValidator
 import org.apache.commons.validator.routines.UrlValidator
 import org.intellij.lang.annotations.Language
@@ -16,6 +20,7 @@ import uos.dev.restcli.parser.Request
 import uos.dev.restcli.parser.RequestMethod
 import java.security.cert.CertificateException
 import java.util.concurrent.TimeUnit
+import java.util.zip.Inflater
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
@@ -66,7 +71,7 @@ class OkhttpRequestExecutor(
     }
 
     private val okHttpClient: OkHttpClient =
-        OkHttpClient.Builder().addInterceptor(loggingInterceptor).hostnameVerifier(hostnameVerifier).addSSLFactory()
+        OkHttpClient.Builder().addInterceptor(DecompressInterceptor).addInterceptor(loggingInterceptor).hostnameVerifier(hostnameVerifier).addSSLFactory()
             .build()
 
     override fun execute(request: Request): Response {
@@ -163,6 +168,29 @@ class OkhttpRequestExecutor(
         override fun log(message: String) {
             val log = obfuscator.obfuscate(message)
             logger.info(t.gray(log))
+        }
+    }
+
+    /**
+     * OkHttp only decompresses the response body when it added `Accept-Encoding` itself. When the
+     * request sets that header, the body reaches the scripts still compressed, and `response.body`
+     * is garbage. Decompress gzip/deflate bodies here, so scripts always get the plain body.
+     */
+    private object DecompressInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val response = chain.proceed(chain.request())
+            val body = response.body ?: return response
+            val encoding = response.header("Content-Encoding")?.trim()?.lowercase() ?: return response
+            val source = when (encoding) {
+                "gzip" -> GzipSource(body.source())
+                "deflate" -> InflaterSource(body.source(), Inflater())
+                else -> return response
+            }
+            return response.newBuilder()
+                .removeHeader("Content-Encoding")
+                .removeHeader("Content-Length")
+                .body(source.buffer().asResponseBody(body.contentType(), -1L))
+                .build()
         }
     }
 
