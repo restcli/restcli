@@ -1,0 +1,164 @@
+# restcli v3 — Go rewrite
+
+Rewrite restcli (Kotlin + GraalJS) in Go as a single static binary that is a drop-in
+replacement for JetBrains `ijhttp` in CI. `ijhttp` is the **reference implementation**:
+whenever behaviour is unclear, run `ijhttp` (Docker image `jetbrains/intellij-http-client`)
+and match it.
+
+The Kotlin code under `src/` stays untouched until M9 (it is the old reference for
+restcli-only features such as `setNextRequest`).
+
+## Design decisions (settled — do not re-litigate)
+
+- **Language / engine**: Go (module `github.com/restcli/restcli`, Go ≥ 1.25) + `github.com/dop251/goja`.
+  No CGO, static binary < 20 MB, cross-compile with `GOOS/GOARCH`.
+- **Layout**: `cmd/restcli/` (main), `internal/parser`, `internal/env`, `internal/httpexec`,
+  `internal/script`, `internal/runner`, `internal/report`, `internal/cli`, `testdata/`, `golden/`.
+- **Go ↔ JS bridge**: native objects created from Go inside the VM (`client`, `response`,
+  `request`); `client.test`/`client.assert` etc. are Go functions. No string-concatenated
+  `eval`, no `client.js` shim. JSON bodies parsed in Go and handed to the VM as values.
+- **VM lifecycle**: a fresh goja VM per script. `client.global` lives on the Go side as
+  JSON-able values, shared across requests and across files within one run. Top-level JS
+  variables do NOT leak between scripts.
+- **Script API (scope "c")**:
+  - Response handler: `client.test`, `client.assert`, `client.log`,
+    `client.global.{set,get,isEmpty,clear,clearAll}`, `client.setNextRequest` (restcli
+    extension, not in ijhttp), `response.body`, `response.status`,
+    `response.headers.{valueOf,valuesOf}`, `response.contentType.{mimeType,charset}`.
+  - Pre-request (`< {% %}`): `request.variables.{set,get}`, `request.environment.get`,
+    `client.global.*`, `client.log`.
+  - Out of scope: `crypto`, `jsonPath`, `request.body/url/headers.getRaw()`,
+    `response.body.onEachLine`, ES `import`.
+- **`response.body`**: `application/json` or `*+json` → parsed object (on parse error fall
+  back to string, never throw); everything else (text, xml, html, binary) → string.
+- **Async**: drain goja's microtask/job queue after each script so `async`/`.then` work.
+  No `setTimeout`, no network/fs/process access from JS.
+- **Trust model**: scripts are trusted; only a per-script timeout (default 5 s, via
+  `vm.Interrupt`).
+- **Script errors** (syntax error, exception thrown outside `client.test`, timeout): the
+  request is marked failed and appears in the report, subsequent requests still run, exit
+  code ≠ 0. Exact report shape follows ijhttp.
+- **Parser**: hand-written line-based parser (do not port JFlex). Supports `###`
+  separators, `# @name`, `# @no-redirect`, `# @no-cookie-jar`, `# @no-log`, `{{var}}`,
+  dynamic vars (`$uuid`, `$timestamp`, `$isoTimestamp`, `$randomInt`), body from file
+  `< ./file`, multipart, inline scripts `> {% %}` / `< {% %}`, external scripts
+  `> ./x.js` / `< ./x.js`. Relative paths resolve against the `.http` file's directory.
+- **HTTP**: `net/http`; follow redirects by default, one cookie jar per run, HTTP/2,
+  directives disable per request; `--insecure`; timeouts and redirect limits follow ijhttp
+  defaults.
+- **Env**: `http-client.env.json`, `http-client.private.env.json`, `$shared` env, `-V`
+  overrides — precedence follows ijhttp. Private-value masking (old `-D` flag) is dropped.
+- **CLI**: ijhttp-compatible flags (`--env-file`, `--private-env-file`, `--env`,
+  `-V/--env-variables`, `-P/--private-env-variables`, `--report`, `--log-level`,
+  `--insecure`, ...). Old restcli flags are dropped.
+- **Verification**: golden tests compare **semantics** with ijhttp: ordered list of executed
+  requests, per-test pass/fail by name, JUnit XML structure (timings stripped), exit code,
+  final `client.global` values (printed via `client.log`). Never compare stdout byte for
+  byte. Mock server = Go `httptest` on a fixed port. ijhttp output is recorded once via
+  Docker and committed as snapshots; normal CI compares against snapshots without Docker;
+  a scheduled CI job re-records with the latest ijhttp to detect drift.
+- **Release**: v3.0.0 in this repo, goreleaser → GitHub Releases + Homebrew formula in `brew/`.
+
+## Working rules for every milestone
+
+- Each milestone ends with `go build ./... && go vet ./... && go test ./...` green.
+- Write unit tests alongside code (table-driven). Use `testdata/` for fixtures.
+- Commit at the end of each milestone on the current branch with a clear message.
+- If an ijhttp behaviour is needed and unknown, check it with
+  `docker run --rm -v "$PWD":/workdir jetbrains/intellij-http-client ...` and note the
+  finding in `docs/ijhttp-notes.md`.
+
+---
+
+## M0 — Scaffold
+
+- [ ] `go mod init github.com/restcli/restcli`, add goja dependency
+- [ ] Create package layout listed above with doc.go stubs; `cmd/restcli/main.go` prints version
+- [ ] `Makefile` with `build`, `test`, `lint` (go vet), `golden` targets (golden may be a stub)
+- [ ] New GitHub Actions workflow `go.yml`: build + vet + test on ubuntu/macos/windows
+- [ ] `.gitignore` entries for Go build output (`/dist`, `/bin`)
+- [ ] `docs/ijhttp-notes.md` created (empty template)
+
+## M1 — Parser (`internal/parser`)
+
+- [ ] Data model: `File{Path, Requests}`, `Request{Name, Method, URL, HTTPVersion, Headers (ordered, multi-value), Body (inline | file ref | multipart parts), PreScript, ResponseScript (inline | file ref), Directives, Line}`
+- [ ] `###` separators (with optional title text), comments `#` / `//`, `# @name X` and `### X` naming
+- [ ] Request line: method optional (default GET), URL, optional `HTTP/1.1|HTTP/2`; multi-line URL continuation (indented `?a=b` / `&c=d` lines)
+- [ ] Headers until blank line; body until next `###`, script block or EOF
+- [ ] Body `< ./file` reference; multipart (`boundary` from Content-Type, parts with headers and `< file` content)
+- [ ] Scripts: `< {% ... %}` pre-request (before request line), `> {% ... %}` response handler, `> ./file.js` / `< ./file.js` external; paths resolved relative to the .http file
+- [ ] Directives `# @no-redirect`, `# @no-cookie-jar`, `# @no-log`
+- [ ] Port all fixtures from `src/test/resources/requests/*.http` into `testdata/` and test they parse; add fixtures for each syntax above
+- [ ] Parser errors carry file + line
+
+## M2 — Environment & variable substitution (`internal/env`)
+
+- [ ] Load `http-client.env.json` and `http-client.private.env.json` (explicit paths or auto-discovered next to the .http file), `$shared` env merge
+- [ ] Precedence (verify against ijhttp, record in notes): CLI `-V`/`-P` > `request.variables` (pre-script) > `client.global` > private env > public env > `$shared`
+- [ ] `{{var}}` substitution in URL, headers, body (inline and file content if ijhttp does), multipart parts
+- [ ] Dynamic vars: `$uuid`/`$random.uuid`, `$timestamp`, `$isoTimestamp`, `$randomInt` — injectable clock/random for tests
+- [ ] Unresolved variable behaviour matches ijhttp (error vs left as-is) — verify and document
+
+## M3 — HTTP executor (`internal/httpexec`)
+
+- [ ] Build `*http.Request` from resolved request (incl. multipart encoding, file bodies)
+- [ ] Client options: `--insecure`, connect/read timeouts, redirect follow (limit per ijhttp), per-request `@no-redirect`
+- [ ] Shared cookie jar per run, per-request `@no-cookie-jar`
+- [ ] HTTP/2 support (default transport with `ForceAttemptHTTP2`)
+- [ ] Response model: status, ordered headers, raw body bytes, content-type (mime + charset), duration
+- [ ] Tests with `httptest` covering redirects, cookies, multipart, TLS-insecure
+
+## M4 — Script engine (`internal/script`) — core of the rewrite
+
+- [ ] `Engine.RunResponseHandler(src, response, globals) Result` and `Engine.RunPreRequest(src, requestVars, env, globals) Result`; fresh goja VM per call
+- [ ] Native `client` object: `test(name, fn)` (records pass/fail + captured `client.log` lines + error message), `assert(cond, msg)` (throws AssertionFailure), `log(...)`, `global.{set,get,isEmpty,clear,clearAll}`, `setNextRequest(name)`
+- [ ] Native `response` object: `body` (JSON parse for `application/json` / `*+json`, fallback string), `status`, `headers.valueOf/valuesOf` (case-insensitive), `contentType.mimeType/charset`
+- [ ] Native `request` object for pre-request: `variables.set/get`, `environment.get`
+- [ ] Globals stored Go-side as JSON-able values (`goja.Value.Export` → normalize); round-trips objects/arrays/numbers/bools/strings
+- [ ] Microtask queue drained after script (test: `client.test` inside `Promise.resolve().then`, `async` function)
+- [ ] Per-script timeout via `vm.Interrupt` (default 5 s, configurable)
+- [ ] Error classification: syntax error, uncaught exception, timeout → `Result.Err` with message + line
+- [ ] ES6+ syntax test: arrow fns, `const/let`, template strings, destructuring, classes, spread
+- [ ] No `require`, no fs/network/process globals exposed (test that they are undefined)
+- [ ] Unit tests for every API above; port cases from `src/test/java/.../JsClientTest.kt`
+
+## M5 — Runner (`internal/runner`)
+
+- [ ] Execute files in CLI order; requests sequentially; globals shared across all files in one run
+- [ ] Per request: pre-request script → resolve variables → HTTP → response handler
+- [ ] `setNextRequest(name)`: jump to named request within the current file after the handler finishes (match old Kotlin semantics in `HttpRequestFilesExecutor.kt`; unknown name → error per old behaviour)
+- [ ] Script/HTTP errors mark the request failed and continue
+- [ ] Produce a run model: per file → per request → tests (name, passed, message, logs), errors, durations
+- [ ] Exit code: 0 all passed, non-zero otherwise (exact codes per ijhttp)
+
+## M6 — CLI & reporting (`internal/cli`, `internal/report`)
+
+- [ ] Flag parsing compatible with ijhttp (check `ijhttp --help` output via Docker and record in notes); positional `.http` files
+- [ ] `--log-level` (BASIC / HEADERS / VERBOSE or ijhttp equivalents), `@no-log` respected
+- [ ] Console output: request line, status, test ✓/✗ lines with colours (disabled when not a TTY / `NO_COLOR`), summary
+- [ ] `--report [dir]` writes JUnit XML matching ijhttp's structure (testsuite per file? per request? — verify)
+- [ ] `--version`, `--help`
+- [ ] Binary size check < 20 MB (`make build` prints size)
+
+## M7 — Golden tests against ijhttp (`golden/`)
+
+- [ ] Mock server (`golden/mockserver`, Go `httptest` on fixed port) replacing httpbin endpoints used by fixtures: `/status/{code}`, `/get`, `/post`, `/headers`, `/redirect/{n}`, `/cookies/set`, `/json`, `/xml`, `/html`, `/bytes/{n}`, `/delay/{s}`, plus `+json` content type
+- [ ] Golden cases (`golden/cases/<name>/*.http` + env files) covering: every parser syntax, env precedence, dynamic vars (assert shape only), every script API, JSON/non-JSON bodies, malformed JSON, async tests, script syntax error, exception outside test, timeout, redirects, cookies, multipart, multiple files sharing globals, failing assertions
+- [ ] `make golden-record`: start mock server, run ijhttp in Docker (`--network host` or host.docker.internal), normalise output (strip timings, ports, UUIDs) → `golden/snapshots/<case>.json` + JUnit XML; commit snapshots
+- [ ] `make golden` / `go test ./golden/...`: run restcli binary on each case, normalise identically, compare semantically (request order, test name → pass/fail, JUnit structure, exit code, final globals)
+- [ ] Fix every divergence found in M1–M6 code; document intentional ones in `docs/ijhttp-notes.md`
+- [ ] Separate non-golden tests for `setNextRequest` (restcli-only)
+- [ ] CI: golden comparison in normal `go.yml`; new scheduled workflow `golden-rerecord.yml` (weekly) that re-records with latest ijhttp and fails / opens an issue on drift
+
+## M8 — Release
+
+- [ ] `.goreleaser.yaml`: linux/darwin/windows × amd64/arm64, `CGO_ENABLED=0`, `-trimpath -ldflags "-s -w -X main.version=..."`
+- [ ] Replace `auto_release*.yml` workflows with a goreleaser workflow on tag `v*`
+- [ ] Update `brew/restcli` formula and `brew/package.sh` for Go binaries
+- [ ] Update `Dockerfile` to a scratch/distroless image with the static binary
+
+## M9 — Cut over
+
+- [ ] Delete Kotlin/Gradle code (`src/`, `gradle*`, `build.gradle.kts`, `settings.gradle.kts`, old `gradle.yml`/`build.yml` workflows)
+- [ ] Rewrite README: install, usage (ijhttp-compatible flags), supported script API, differences from ijhttp (`setNextRequest`, unsupported APIs), migration notes from restcli v2 flags
+- [ ] Tag-ready: version set to 3.0.0, CHANGELOG entry
