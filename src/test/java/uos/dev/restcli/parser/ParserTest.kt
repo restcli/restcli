@@ -176,7 +176,7 @@ class ParserTest {
                     body = ("{\n" +
                             "  \"id\": 999,\n" +
                             "  \"value\": \"content\"\n" +
-                            "}\n").encodeUtf8()
+                            "}").encodeUtf8()
                 )
             ),
             createParserTestCase(
@@ -193,7 +193,28 @@ class ParserTest {
                     headers = mapOf(
                         "Content-Type" to "application/x-www-form-urlencoded"
                     ),
-                    body = "id=999&value=content\n".encodeUtf8()
+                    body = "id=999&value=content".encodeUtf8()
+                )
+            ),
+            createParserTestCase(
+                name = "Form body followed by a response handler keeps no trailing blank lines (#57)",
+                input = "POST https://httpbin.org/post\n" +
+                        "Content-Type: application/x-www-form-urlencoded\n" +
+                        "\n" +
+                        "id=999&value=content\n" +
+                        "\n" +
+                        "> {%\n" +
+                        "client.test(\"ok\", function() {});\n" +
+                        "%}\n",
+                expected = Request(
+                    method = RequestMethod.POST,
+                    requestTarget = "https://httpbin.org/post",
+                    headers = mapOf(
+                        "Content-Type" to "application/x-www-form-urlencoded"
+                    ),
+                    body = "id=999&value=content".encodeUtf8(),
+                    scriptHandler = "client.test(\"ok\", function() {});",
+                    scriptHandlerStartLine = 6
                 )
             ),
             createParserTestCase(
@@ -267,7 +288,7 @@ class ParserTest {
                             "  \"price\": {{\$randomInt}},\n" +
                             "  \"ts\": {{\$timestamp}},\n" +
                             "  \"value\": \"content\"\n" +
-                            "}\n").encodeUtf8()
+                            "}").encodeUtf8()
                 )
             ),
             createParserTestCase(

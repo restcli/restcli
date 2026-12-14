@@ -91,6 +91,7 @@ class Parser {
                         builder.parts.last().rawBody.add(bodyMessage)
                     } else {
                         builder.rawBody.add(bodyMessage)
+                        builder.isBodyEndingWithFile = token.type == TokenType.TYPE_BODY_FILE_REF
                     }
                 }
                 TokenType.TYPE_BLANK -> Unit

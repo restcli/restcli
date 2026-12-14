@@ -57,6 +57,12 @@ data class Request(
         var isNoLog: Boolean = false,
         var isUseOsCredentials: Boolean = false
     ) {
+        /**
+         * Whether the last body chunk came from a referenced file (`< ./file`). File content is
+         * sent byte for byte; only an inline text body gets its trailing blank lines removed.
+         */
+        var isBodyEndingWithFile: Boolean = false
+
         private val isValid: Boolean
             get() = requestTarget?.isNotBlank() ?: false
 
@@ -70,7 +76,8 @@ data class Request(
                 requestTarget = requestTarget.orEmpty(),
                 httpVersion = httpVersion,
                 headers = headers,
-                body = rawBody.joinToStringAndRemoveBarrier(),
+                body = rawBody.joinToStringAndRemoveBarrier()
+                    ?.let { if (isBodyEndingWithFile) it else it.trimTrailingWhitespace() },
                 scriptHandler = rawScriptHandler.joinToStringAndRemoveBarrier(),
                 scriptHandlerStartLine = scriptHandlerStartLine,
                 responseReference = rawResponseReference?.trim(),
@@ -103,6 +110,18 @@ data class Request(
                 .trim()
                 .takeIf { it.isNotEmpty() }
                 ?.let(::removeBarrierFromContent)
+
+        private val TRAILING_WHITESPACE = setOf(' '.code, '\t'.code, '\r'.code, '\n'.code)
+
+        /**
+         * Removes the blank lines between an inline body and what follows it (a response handler,
+         * `###` or the end of file), as IntelliJ does. Returns null when nothing is left.
+         */
+        private fun ByteString.trimTrailingWhitespace(): ByteString? {
+            var end = size
+            while (end > 0 && (this[end - 1].toInt() and 0xff) in TRAILING_WHITESPACE) end--
+            return if (end == 0) null else substring(0, end)
+        }
 
         private fun List<ByteString>.joinToStringAndRemoveBarrier(): ByteString? =
             map { it.toByteArray() }
