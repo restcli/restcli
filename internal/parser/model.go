@@ -78,7 +78,7 @@ type Directives struct {
 
 // Body is a request body. Exactly one of Segments / Multipart is set.
 type Body struct {
-	// Segments of a plain body, in order. The body is the segments joined with "\n"
+	// Segments of a plain body, in order. The body is the segments concatenated
 	// (file segments contribute the file's content).
 	Segments []Segment
 	// Multipart is set when Content-Type is multipart/* with a boundary.

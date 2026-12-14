@@ -93,11 +93,11 @@ restcli-only features such as `setNextRequest`).
 
 ## M2 — Environment & variable substitution (`internal/env`)
 
-- [ ] Load `http-client.env.json` and `http-client.private.env.json` (explicit paths or auto-discovered next to the .http file), `$shared` env merge
-- [ ] Precedence (verify against ijhttp, record in notes): CLI `-V`/`-P` > `request.variables` (pre-script) > `client.global` > private env > public env > `$shared`
-- [ ] `{{var}}` substitution in URL, headers, body (inline and file content if ijhttp does), multipart parts
-- [ ] Dynamic vars: `$uuid`/`$random.uuid`, `$timestamp`, `$isoTimestamp`, `$randomInt` — injectable clock/random for tests
-- [ ] Unresolved variable behaviour matches ijhttp (error vs left as-is) — verify and document
+- [x] Load `http-client.env.json` and `http-client.private.env.json` (explicit paths; ijhttp does NOT auto-discover — `env.Discover` exists, CLI decides in M6), `$shared` env merge (ijhttp CLI ignores `$shared`; restcli keeps it as lowest layer — documented divergence)
+- [x] Precedence (verified, see notes) — actual ijhttp order: `request.variables` > in-file `@vars` (evaluated once per file) > `client.global` > `-P` > private env > `-V` > public env > `$shared`. `-V`/`-P` override only their own file, not the whole chain
+- [x] `{{var}}` substitution in URL, headers, body (inline and file content — ijhttp substitutes files), multipart parts; segments concatenated without separator
+- [x] Dynamic vars: `$uuid`/`$random.uuid`, `$timestamp` (seconds), `$isoTimestamp`, `$randomInt`, plus `$random.integer/float/alphabetic/alphanumeric/hexadecimal/email` — injectable clock/random for tests
+- [x] Unresolved variable behaviour matches ijhttp: left as-is (no error); inside file vars → ""
 
 ## M3 — HTTP executor (`internal/httpexec`)
 
