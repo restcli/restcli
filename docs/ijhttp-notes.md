@@ -89,3 +89,43 @@ Record each finding with the ijhttp version it was checked against.
     ijhttp (error on `-e` without files) unless a decision is made otherwise.
   - Object key order in pretty JSON is sorted (Go maps), Jackson keeps insertion order.
   - Body-file content that is not valid UTF-8 is sent verbatim (no substitution).
+
+### HTTP executor: defaults, redirects, cookies, multipart, timeouts (M3)
+
+- **ijhttp version**: 2026.3 (Docker `jetbrains/intellij-http-client`)
+- **Command / fixture**: Go server on `host.docker.internal:18089` with `/redir/N?code=C`
+  chains, `/setcookie`, `/sleep/N`; `ijhttp --help`; `-L VERBOSE`; results read back via
+  `client.test("<status>", …)` names in the JUnit report (`client.log` is not printed by the CLI).
+- **Observed behaviour**:
+  - CLI defaults: `--connect-timeout` 3000 ms, `-t/--socket-timeout` 10000 ms (per socket
+    read). A read timeout is a request error ("Unable to get response … ReadTimeoutException"):
+    no response handler runs, run fails, later requests still run.
+  - **Redirects**: followed by default, max **25**. `/redir/30` sends 26 requests and the last
+    `302` is returned as the response (no error, empty body). `@no-redirect` returns the 3xx.
+    307 keeps method + body. 302 after POST switches to GET but (Apache client quirk) still
+    sends the original body + Content-Type.
+  - **Cookies**: one jar per run, shared across files. `@no-cookie-jar` only stops **storing**
+    cookies from that response; cookies already in the jar are still sent.
+  - **Default request headers**: `User-Agent: IntelliJ HTTP Client/CLI 2026.3`, `Accept: */*`,
+    `Accept-Encoding: br, deflate, gzip, x-gzip`. A user header replaces the default (a user
+    `Accept-Encoding: gzip` was sent as `gzip,gzip`).
+  - Request target forms: `GET /path` + `Host: h:p` → `http://h:p/path`; `GET h:p/path` →
+    `http://h:p/path`.
+  - File body (`< ./f`) gets no Content-Type.
+  - **Multipart** is re-encoded with a generated boundary (Content-Type rewritten, sent
+    chunked). Part header names lower-case, user headers first, then `content-length`,
+    `content-type` (user value, else `*/*; charset=UTF-8` for text / `*/*` for file parts),
+    then `content-transfer-encoding: binary` for file parts.
+  - `HTTP/2` on `http://` sends an h2c `Upgrade` and falls back to HTTP/1.1; plain requests
+    are HTTP/1.1 on cleartext.
+- **restcli decision**: match, except (intentional, documented):
+  - User-Agent default is `restcli` (configurable via `httpexec.Options.UserAgent`);
+    Accept-Encoding is left to net/http (`gzip`, transparently decoded; gzip/deflate also
+    decoded when the user sets the header). No brotli.
+  - 302/303 after POST drops the body (net/http); ijhttp keeps it.
+  - Multipart keeps the user's boundary (header stays valid; servers don't care) and is
+    sent with Content-Length.
+  - No h2c upgrade: cleartext is always HTTP/1.1; HTTP/2 is negotiated via ALPN over TLS
+    (default); `HTTP/1.1` on the request line forces HTTP/1.1.
+  - Response headers are exposed ordered by canonical name (net/http loses wire order);
+    repeated fields keep their order. Lookups are case-insensitive.

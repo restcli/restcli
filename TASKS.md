@@ -101,12 +101,12 @@ restcli-only features such as `setNextRequest`).
 
 ## M3 — HTTP executor (`internal/httpexec`)
 
-- [ ] Build `*http.Request` from resolved request (incl. multipart encoding, file bodies)
-- [ ] Client options: `--insecure`, connect/read timeouts, redirect follow (limit per ijhttp), per-request `@no-redirect`
-- [ ] Shared cookie jar per run, per-request `@no-cookie-jar`
-- [ ] HTTP/2 support (default transport with `ForceAttemptHTTP2`)
-- [ ] Response model: status, ordered headers, raw body bytes, content-type (mime + charset), duration
-- [ ] Tests with `httptest` covering redirects, cookies, multipart, TLS-insecure
+- [x] Build `*http.Request` from resolved request (incl. multipart encoding, file bodies)
+- [x] Client options: `--insecure`, connect/read timeouts, redirect follow (limit per ijhttp: 25, then last 3xx returned; connect 3 s / socket read 10 s), per-request `@no-redirect`
+- [x] Shared cookie jar per run, per-request `@no-cookie-jar` (ijhttp: stops storing response cookies; jar cookies still sent)
+- [x] HTTP/2 support (default transport with `ForceAttemptHTTP2`)
+- [x] Response model: status, ordered headers, raw body bytes, content-type (mime + charset), duration
+- [x] Tests with `httptest` covering redirects, cookies, multipart, TLS-insecure
 
 ## M4 — Script engine (`internal/script`) — core of the rewrite
 
