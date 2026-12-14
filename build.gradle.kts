@@ -60,6 +60,7 @@ tasks {
         manifest {
             attributes["Main-Class"] = "uos.dev.restcli.AppKt"
             attributes["Multi-Release"] = true
+            attributes["Implementation-Version"] = project.version
         }
         archiveBaseName.set("restcli")
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE

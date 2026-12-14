@@ -11,7 +11,7 @@ import java.util.concurrent.Callable
 
 @CommandLine.Command(
     name = "rest-cli",
-    version = ["IntelliJ RestCli v1.7.4"],
+    versionProvider = RestCli.VersionProvider::class,
     mixinStandardHelpOptions = true,
     description = ["@|bold IntelliJ RestCli|@"]
 )
@@ -105,5 +105,16 @@ class RestCli : Callable<Int> {
             }
         }.toString()
         logger.info(content)
+    }
+
+    /**
+     * Reads the version from the jar manifest (`Implementation-Version`), which is written by the
+     * build from the project version, so `--version` can no longer go stale.
+     */
+    class VersionProvider : CommandLine.IVersionProvider {
+        override fun getVersion(): Array<String> {
+            val version = RestCli::class.java.`package`?.implementationVersion ?: "dev"
+            return arrayOf("IntelliJ RestCli v$version")
+        }
     }
 }
