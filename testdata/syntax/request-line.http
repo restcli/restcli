@@ -1,0 +1,20 @@
+### no method
+https://example.com/a
+
+### method and version
+POST https://example.com/b HTTP/1.1
+
+### http2
+GET https://example.com/c HTTP/2
+
+### continuation
+GET https://example.com/d
+    ?a=1
+    &b={{b}}
+
+### url with spaces
+GET https://example.com/ip eq+ 10
+
+### relative with host
+GET /ip
+Host: example.com

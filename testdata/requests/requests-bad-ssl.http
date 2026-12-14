@@ -1,0 +1,29 @@
+### certif with wrong host
+GET https://wrong.host.badssl.com/
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 200, "Response status is not 200");
+});
+%}
+
+### certif self signed
+GET https://self-signed.badssl.com/
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 200, "Response status is not 200");
+});
+
+%}
+
+### untrusted
+GET https://revoked.badssl.com/
+
+> {%
+client.test("Request executed successfully", function() {
+  client.assert(response.status === 200, "Response status is not 200");
+});
+
+%}
+

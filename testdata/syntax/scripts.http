@@ -1,0 +1,24 @@
+### inline scripts
+< {%
+  request.variables.set("id", "42");
+%}
+GET https://example.com/items/{{id}}
+
+> {%
+client.test("ok", function() {
+  client.assert(response.status === 200);
+});
+%}
+
+### external scripts
+< ./scripts/pre.js
+GET https://example.com/ext
+
+> scripts/handler.js
+
+### one-line handler, reference and redirect lines ignored
+GET https://example.com/one
+
+> {% client.global.set("k", "v"); %}
+<> 2024-01-01T000000.200.json
+>> out.json

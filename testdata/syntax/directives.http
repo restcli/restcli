@@ -1,0 +1,9 @@
+### all directives
+# @no-redirect
+# @no-cookie-jar
+// @no-log
+# @timeout 5
+GET https://example.com/status/301
+
+### none
+GET https://example.com/plain

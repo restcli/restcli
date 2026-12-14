@@ -1,0 +1,6 @@
+@host = https://example.com
+@token=abc
+
+### uses in-file vars
+GET {{host}}/me
+Authorization: Bearer {{token}}

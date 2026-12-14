@@ -1,0 +1,17 @@
+# Request before any separator
+GET https://example.com/first
+
+### Titled request
+GET https://example.com/titled
+
+### Title is overridden
+# @name named
+GET https://example.com/named
+
+###
+// @name=eqname
+GET https://example.com/eq
+
+###
+# @name = spaced
+GET https://example.com/spaced

@@ -1,0 +1,12 @@
+### body from file
+POST https://example.com/post
+Content-Type: application/json
+
+< ./data/body.json
+
+### mixed text and file
+POST https://example.com/post
+
+prefix
+< data/body.json
+suffix

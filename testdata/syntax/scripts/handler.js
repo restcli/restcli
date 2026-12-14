@@ -1,0 +1,1 @@
+client.test("ok", function() {});

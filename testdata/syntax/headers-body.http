@@ -1,0 +1,17 @@
+### headers and inline body
+POST {{host}}/post
+Content-Type: application/json
+# a comment between headers
+X-Multi: one
+X-Multi: two
+
+{
+  "id": 1,
+  "name": "{{name}}"
+}
+
+
+### no body, handler right after headers
+GET {{host}}/get
+Accept: */*
+> {% client.log("x"); %}

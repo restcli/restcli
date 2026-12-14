@@ -81,15 +81,15 @@ restcli-only features such as `setNextRequest`).
 
 ## M1 — Parser (`internal/parser`)
 
-- [ ] Data model: `File{Path, Requests}`, `Request{Name, Method, URL, HTTPVersion, Headers (ordered, multi-value), Body (inline | file ref | multipart parts), PreScript, ResponseScript (inline | file ref), Directives, Line}`
-- [ ] `###` separators (with optional title text), comments `#` / `//`, `# @name X` and `### X` naming
-- [ ] Request line: method optional (default GET), URL, optional `HTTP/1.1|HTTP/2`; multi-line URL continuation (indented `?a=b` / `&c=d` lines)
-- [ ] Headers until blank line; body until next `###`, script block or EOF
-- [ ] Body `< ./file` reference; multipart (`boundary` from Content-Type, parts with headers and `< file` content)
-- [ ] Scripts: `< {% ... %}` pre-request (before request line), `> {% ... %}` response handler, `> ./file.js` / `< ./file.js` external; paths resolved relative to the .http file
-- [ ] Directives `# @no-redirect`, `# @no-cookie-jar`, `# @no-log`
-- [ ] Port all fixtures from `src/test/resources/requests/*.http` into `testdata/` and test they parse; add fixtures for each syntax above
-- [ ] Parser errors carry file + line
+- [x] Data model: `File{Path, Requests}`, `Request{Name, Method, URL, HTTPVersion, Headers (ordered, multi-value), Body (inline | file ref | multipart parts), PreScript, ResponseScript (inline | file ref), Directives, Line}` (scripts are slices `PreScripts`/`ResponseScripts`; also `File.Variables` for `@x = y`)
+- [x] `###` separators (with optional title text), comments `#` / `//`, `# @name X` and `### X` naming
+- [x] Request line: method optional (default GET), URL, optional `HTTP/1.1|HTTP/2`; multi-line URL continuation (indented `?a=b` / `&c=d` lines)
+- [x] Headers until blank line; body until next `###`, script block or EOF
+- [x] Body `< ./file` reference; multipart (`boundary` from Content-Type, parts with headers and `< file` content)
+- [x] Scripts: `< {% ... %}` pre-request (before request line), `> {% ... %}` response handler, `> ./file.js` / `< ./file.js` external; paths resolved relative to the .http file
+- [x] Directives `# @no-redirect`, `# @no-cookie-jar`, `# @no-log`
+- [x] Port all fixtures from `src/test/resources/requests/*.http` into `testdata/` and test they parse; add fixtures for each syntax above
+- [x] Parser errors carry file + line
 
 ## M2 — Environment & variable substitution (`internal/env`)
 

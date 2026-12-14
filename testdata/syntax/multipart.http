@@ -1,0 +1,17 @@
+### multipart
+POST https://example.com/upload
+Content-Type: multipart/form-data; boundary="WebAppBoundary"
+
+--WebAppBoundary
+Content-Disposition: form-data; name="field"
+Content-Type: text/plain
+
+value {{v}}
+--WebAppBoundary
+Content-Disposition: form-data; name="data"; filename="body.json"
+Content-Type: application/json
+
+< ./data/body.json
+--WebAppBoundary--
+
+> {% client.log("done"); %}
