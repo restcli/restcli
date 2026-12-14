@@ -85,8 +85,8 @@ Record each finding with the ijhttp version it was checked against.
 - **restcli decision**: match everything above, except:
   - `$shared` **is** supported as the lowest layer (IDE behaviour; intentional divergence —
     it only resolves placeholders ijhttp would leave unresolved; keep it out of golden cases).
-  - Env file auto-discovery is offered as `env.Discover` but the CLI (M6) should follow
-    ijhttp (error on `-e` without files) unless a decision is made otherwise.
+  - Env file auto-discovery: the CLI (M6) uses `env.Discover` next to the first file when
+    `-e` is given without `-v`/`-p` (superset; see the M6 section).
   - Object key order in pretty JSON is sorted (Go maps), Jackson keeps insertion order.
   - Body-file content that is not valid UTF-8 is sent verbatim (no substitution).
 
@@ -201,3 +201,62 @@ Record each finding with the ijhttp version it was checked against.
     the request is **not sent**; ijhttp crashes the whole run instead.
   - Exit code 1 when any file fails to parse, any request fails (resolve/transport error,
     script error, failed test); 0 otherwise.
+
+### CLI flags, console output, JUnit report (M6)
+
+- **ijhttp version**: 2026.3 (Docker `jetbrains/intellij-http-client`)
+- **Command / fixture**: `ijhttp --help`; Go echo server on `host.docker.internal:18091`;
+  files with passing/failing tests, an outside exception, a pre-request script, an
+  unreachable host, `@no-log`, odd request names; `--report`, `-L HEADERS|VERBOSE`.
+- **Observed behaviour**:
+  - **Flags** (picocli): `files...` (required; missing → "Missing required parameter:
+    'files'", usage, exit 2; unknown option → "Unknown option", exit 2; `-h` is unknown),
+    `--connect-timeout=<ms>` (3000), `-D/--docker-mode` (localhost → host.docker.internal),
+    `-e/--env`, `--insecure`, `--js=graalvm|rhino`, `-L/--log-level=BASIC|HEADERS|VERBOSE`,
+    `--no-progress`, `-p/--private-env-file`, `-P/--private-env-variables=k=v` (repeatable),
+    `--proxy=scheme://login:password@host:port` (`socks` or `http`), `-r/--report[=dir]`,
+    `-t/--socket-timeout=<ms>` (10000), `-v/--env-file`, `-V/--env-variables=k=v`
+    (repeatable), `--version` (prints JVM/OS info). Options and files may be interleaved.
+  - **`--report`** takes an optional value and picocli consumes the next non-option
+    argument: `--report a.http b.http` uses `a.http` as the report dir. Without a value the
+    dir is `reports`. The file is `<dir>/report.xml`. The dir is created with
+    `createDirectory` (parent must exist).
+  - **JUnit shape**: `<testsuites tests="N" name="IntelliJ IDEA HTTP Client">` (no
+    failures/time attributes) → one `<testsuite tests failures errors="0" skip="0"
+    name="<file base name without .http>">` per file (`sub/d.e.http` → `d.e`) → per request,
+    in order: `Pre-request Handler` (only if a pre-script exists), `Response`, each
+    `client.test` (duplicate names once), `Response Handler` (always, even without a
+    handler, `time="0.0"`). A transport error → only `Response` with
+    `<failure type="Error" message="<exception>"/>`, no handler case. Classname
+    `http.<name>`, unnamed requests `#<1-based index>`; every char outside `[A-Za-z0-9_-]`
+    becomes `_` (`get-user.v2 (x)/ü` → `get-user_v2__x___`, `#3` → `_3`). `time` is
+    seconds as a Java double (`0.389`, `0.0`). Failure messages are multi-line (`&#10;`).
+  - **Console**: `Request '<name>' METHOD url` per request, `Failed <file>#<idx> <test>` +
+    message on failed tests, `Failed Response Handler for <file>#<idx>`, `Unable to get
+    response for <file>#<idx>:` on transport errors, then
+    `N requests completed, M have failed tests` (M = requests with any failure) and
+    `RUN SUCCESSFUL` / `RUN FAILED`. Passing tests are not printed. `-L HEADERS` adds
+    `= request =>` / `<= response =` header blocks, `-L VERBOSE` adds the request line,
+    bodies and `Response code: 200 (OK); Time: …`. **`@no-log` is ignored by the CLI**
+    (details still printed).
+- **restcli decision**: match flags and JUnit structure, except (intentional):
+  - `--report <x>` does not consume `<x>` when it ends with `.http`/`.rest` (ijhttp would
+    use it as a directory and fail); the report dir is created with parents.
+  - `-e` without `-v`/`-p` auto-discovers `http-client.env.json` /
+    `http-client.private.env.json` next to the first file (env.Discover) instead of
+    erroring; if none exist the ijhttp error is kept (exit 1).
+  - `-D/--docker-mode` and `--js` are accepted with a warning and ignored; `--no-progress`
+    is a no-op (no progress bar). `-h/--help` added. `--version` prints `restcli <version>`.
+    `-L` is case-insensitive. Timeouts of 0 mean "no timeout". `--proxy` supports
+    `http`, `https`, `socks`/`socks5` (Go's transport).
+  - Console is restcli's own format (not compared byte-for-byte): request line, details
+    per `-L`, status line, `✓`/`✗` per test, failing pseudo cases, `client.log` lines
+    (`│ …`, ijhttp does not print them), same two summary lines. Colours only on a TTY
+    without `NO_COLOR` / `TERM=dumb`. `@no-log` suppresses the header/body details.
+  - JUnit: `encoding/xml` writes `<x></x>` instead of `<x/>` and `&#xA;` instead of
+    `&#10;`; testcase times other than `Response` are `0.0`. Stack lines in failure
+    messages are approximations (`  :anonymous (at <abs file>:<line>)` for tests,
+    `  :module:eval (at …)` for handler exceptions); ijhttp adds engine-internal frames.
+    restcli-only cases: an unparsable file → testcase `Parse` (failed), an aborted file
+    (setNextRequest step limit, Ctrl-C) → testcase `Run` (failed); a failed pre-request
+    script → only `Pre-request Handler` (failed), the request is not sent.

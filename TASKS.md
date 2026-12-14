@@ -133,12 +133,12 @@ restcli-only features such as `setNextRequest`).
 
 ## M6 — CLI & reporting (`internal/cli`, `internal/report`)
 
-- [ ] Flag parsing compatible with ijhttp (check `ijhttp --help` output via Docker and record in notes); positional `.http` files
-- [ ] `--log-level` (BASIC / HEADERS / VERBOSE or ijhttp equivalents), `@no-log` respected
-- [ ] Console output: request line, status, test ✓/✗ lines with colours (disabled when not a TTY / `NO_COLOR`), summary
-- [ ] `--report [dir]` writes JUnit XML matching ijhttp's structure (testsuite per file? per request? — verify)
-- [ ] `--version`, `--help`
-- [ ] Binary size check < 20 MB (`make build` prints size)
+- [x] Flag parsing compatible with ijhttp (check `ijhttp --help` output via Docker and record in notes); positional `.http` files
+- [x] `--log-level` (BASIC / HEADERS / VERBOSE or ijhttp equivalents), `@no-log` respected
+- [x] Console output: request line, status, test ✓/✗ lines with colours (disabled when not a TTY / `NO_COLOR`), summary
+- [x] `--report [dir]` writes JUnit XML matching ijhttp's structure (verified: testsuite per file, testcases per request incl. `Response`/`Response Handler`/`Pre-request Handler` pseudo cases)
+- [x] `--version`, `--help`
+- [x] Binary size check < 20 MB (`make build` prints size)
 
 ## M7 — Golden tests against ijhttp (`golden/`)
 

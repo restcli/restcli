@@ -1,0 +1,28 @@
+### first
+GET {{host}}/json
+X-Token: {{token}}
+
+> {%
+client.test("status ok", function() { client.assert(response.status === 200, "status"); });
+client.test("token sent", function() { client.assert(response.body.token === "secret-dev", "token=" + response.body.token); });
+client.test("fails", function() { client.assert(false, "nope"); });
+client.global.set("id", response.body.id);
+%}
+
+### second
+# @name named item
+POST {{host}}/json
+Content-Type: application/json
+
+{"id": "{{id}}"}
+
+> {%
+client.test("dropped", function() {});
+throw new Error("outside boom");
+%}
+
+###
+< {% request.variables.set("code", "404") %}
+GET {{host}}/status/{{code}}
+
+> {% client.test("got 404", function() { client.assert(response.status === 404); }); %}

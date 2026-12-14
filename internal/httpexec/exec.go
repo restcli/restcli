@@ -42,6 +42,9 @@ type Options struct {
 	// UserAgent is sent when the request has no User-Agent header.
 	// "" = DefaultUserAgent.
 	UserAgent string
+	// Proxy routes every request through this proxy (`--proxy`; http, https or
+	// socks5 scheme). nil = the HTTP(S)_PROXY / NO_PROXY environment variables.
+	Proxy *url.URL
 }
 
 func (o Options) withDefaults() Options {
@@ -84,8 +87,12 @@ func New(opts Options) *Executor {
 		}
 		return &readTimeoutConn{Conn: c, timeout: opts.SocketTimeout}, nil
 	}
+	proxy := http.ProxyFromEnvironment
+	if opts.Proxy != nil {
+		proxy = http.ProxyURL(opts.Proxy)
+	}
 	tr := &http.Transport{
-		Proxy:                 http.ProxyFromEnvironment,
+		Proxy:                 proxy,
 		DialContext:           dial,
 		ForceAttemptHTTP2:     true,
 		MaxIdleConns:          100,

@@ -1,0 +1,3 @@
+GET {{host}}/json?id={{id}}
+
+> {% client.test("global shared", function() { client.assert(response.body.query === "id=42", response.body.query); }); %}

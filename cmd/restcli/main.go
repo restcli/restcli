@@ -3,20 +3,14 @@
 package main
 
 import (
-	"fmt"
-	"io"
 	"os"
+
+	"github.com/restcli/restcli/internal/cli"
 )
 
 // version is overridden at build time with -ldflags "-X main.version=...".
 var version = "dev"
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout))
-}
-
-func run(args []string, out io.Writer) int {
-	_ = args
-	fmt.Fprintf(out, "restcli %s\n", version)
-	return 0
+	os.Exit(cli.Main(version, os.Args[1:], os.Stdout, os.Stderr))
 }
