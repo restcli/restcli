@@ -129,3 +129,63 @@ Record each finding with the ijhttp version it was checked against.
     (default); `HTTP/1.1` on the request line forces HTTP/1.1.
   - Response headers are exposed ordered by canonical name (net/http loses wire order);
     repeated fields keep their order. Lookups are case-insensitive.
+
+### Script engine: response handler, pre-request, globals (M4)
+
+- **ijhttp version**: 2026.3 (Docker `jetbrains/intellij-http-client`)
+- **Command / fixture**: Go server on `host.docker.internal:18090` returning a chosen
+  Content-Type/body; observations encoded in `client.test` names and read back from the
+  JUnit report (`--report`).
+- **Observed behaviour**:
+  - **`response.body`**: `application/json` and `*/*+json` (e.g. `application/vnd.api+json`,
+    `application/problem+json`) → parsed (`42` → number); malformed JSON → the raw string
+    (no error); empty JSON body → `null`; `text/json`, text, xml → string.
+  - **`response.contentType`**: `mimeType` without params; `charset` is the Java canonical
+    name (`charset=utf-8` → `UTF-8`), `""` when absent. `response.status` is a number.
+  - **Headers**: `valueOf`/`valuesOf` are case-insensitive; `valueOf(missing)` → `null`,
+    `valuesOf(missing)` → `[]`, `valuesOf` keeps repeated values in order.
+  - **`client.global`**: `get(missing)` → `undefined`. Objects/arrays/numbers/bools
+    round-trip as their JS types into later requests (not strings). `set(k, null)` /
+    `set(k, undefined)` leaves `k` unset (`isEmpty()` stays true). An object obtained via
+    `get` (or passed to `set`) is live: mutating it after `set` changes the stored value.
+  - **Pre-request**: `request.variables.get(missing)` → `undefined`;
+    `request.environment.get(missing)` → `null`. `request` is also defined in handlers.
+  - **Failed `client.test`** → JUnit `<failure type="Error" message="…">` where message is
+    `AssertionError: <msg>` (`client.assert(false)` without message → `AssertionError: Assert
+    failed`), `Error: <msg>` for thrown errors, the bare value for `throw "str"`, followed by
+    a stack (`:anonymous (at /workdir/a.http:<line>)`, real .http line numbers).
+    Later tests still run. `client.test("name")` without a function passes. Two tests with
+    the same name in one handler appear once in the report.
+  - **Exception outside `client.test`** (throw, `client.assert(false)`, ReferenceError):
+    the script stops; the report shows only `Response Handler` as failed
+    (`Error: outside boom\n  :module:eval (at /workdir/a.http:64)`) and **drops all
+    `client.test` results of that handler**, even passed ones before the throw. Later
+    requests still run.
+  - **Syntax error** → `Response Handler` failure `SyntaxError: … expected BindingIdentifier
+    …`, later requests run.
+  - Each request in the report gets `Response` and `Response Handler` (and
+    `Pre-request Handler` when a pre-script exists) pseudo-testcases, classname
+    `http.<request name>`. Exit code 1 when any test or handler failed.
+  - **Async**: tests inside `Promise.then` / `async` functions run after the synchronous
+    part, in microtask order (`sync-last`, `in-then`, `in-async`).
+  - **Exception in a pre-request script** crashes the whole ijhttp run (stack trace, exit 1,
+    no report).
+  - Globals in the GraalVM context: `require`/`process` undefined, but `console` (object)
+    and `setTimeout` (function) exist. `client.log` output is not printed by the CLI (also
+    not in failures), so its formatting could not be observed.
+- **restcli decision**: match, except:
+  - `Result` keeps tests recorded before an outside exception; the reporter (M6) must drop
+    them to match ijhttp.
+  - A pre-request exception is a normal script error (request failed, run continues),
+    not a crash.
+  - No `setTimeout`/timers (design decision); `console.log/info/warn/error/debug` exist
+    and write to `client.log`. `client.log(a, b)` joins args with a space; objects/arrays are
+    printed as JSON.
+  - `request` is only exposed to pre-request scripts (design scope).
+  - Unhandled promise rejections are reported as an exception (`Uncaught (in promise) …`);
+    ijhttp behaviour not checked.
+  - Charset canonicalisation is approximate (upper-case; `utf8`→`UTF-8`, `latin1`→
+    `ISO-8859-1`, `windows-*` lower-case).
+  - Stored global objects are re-created from JSON, so key order in a later script is
+    sorted (Go maps); `response.body` keeps wire key order (parsed with the VM's
+    `JSON.parse` after Go-side validation).

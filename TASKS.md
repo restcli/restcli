@@ -110,17 +110,17 @@ restcli-only features such as `setNextRequest`).
 
 ## M4 — Script engine (`internal/script`) — core of the rewrite
 
-- [ ] `Engine.RunResponseHandler(src, response, globals) Result` and `Engine.RunPreRequest(src, requestVars, env, globals) Result`; fresh goja VM per call
-- [ ] Native `client` object: `test(name, fn)` (records pass/fail + captured `client.log` lines + error message), `assert(cond, msg)` (throws AssertionFailure), `log(...)`, `global.{set,get,isEmpty,clear,clearAll}`, `setNextRequest(name)`
-- [ ] Native `response` object: `body` (JSON parse for `application/json` / `*+json`, fallback string), `status`, `headers.valueOf/valuesOf` (case-insensitive), `contentType.mimeType/charset`
-- [ ] Native `request` object for pre-request: `variables.set/get`, `environment.get`
-- [ ] Globals stored Go-side as JSON-able values (`goja.Value.Export` → normalize); round-trips objects/arrays/numbers/bools/strings
-- [ ] Microtask queue drained after script (test: `client.test` inside `Promise.resolve().then`, `async` function)
-- [ ] Per-script timeout via `vm.Interrupt` (default 5 s, configurable)
-- [ ] Error classification: syntax error, uncaught exception, timeout → `Result.Err` with message + line
-- [ ] ES6+ syntax test: arrow fns, `const/let`, template strings, destructuring, classes, spread
-- [ ] No `require`, no fs/network/process globals exposed (test that they are undefined)
-- [ ] Unit tests for every API above; port cases from `src/test/java/.../JsClientTest.kt`
+- [x] `Engine.RunResponseHandler(src, response, globals) *Result` and `Engine.RunPreRequest(src, requestVars, env, globals) *Result`; fresh goja VM per call (`script.FromScript` builds a `Source` with .http line mapping; `script.Store` = globals / request vars, an `env.Source`)
+- [x] Native `client` object: `test(name, fn)` (records pass/fail + captured `client.log` lines + error message), `assert(cond, msg)` (throws AssertionFailure), `log(...)`, `global.{set,get,isEmpty,clear,clearAll}`, `setNextRequest(name)`
+- [x] Native `response` object: `body` (JSON parse for `application/json` / `*+json`, fallback string), `status`, `headers.valueOf/valuesOf` (case-insensitive), `contentType.mimeType/charset`
+- [x] Native `request` object for pre-request: `variables.set/get`, `environment.get`
+- [x] Globals stored Go-side as JSON-able values (`goja.Value.Export` → normalize); round-trips objects/arrays/numbers/bools/strings
+- [x] Microtask queue drained after script (test: `client.test` inside `Promise.resolve().then`, `async` function)
+- [x] Per-script timeout via `vm.Interrupt` (default 5 s, configurable)
+- [x] Error classification: syntax error, uncaught exception, timeout → `Result.Err` with message + line
+- [x] ES6+ syntax test: arrow fns, `const/let`, template strings, destructuring, classes, spread
+- [x] No `require`, no fs/network/process globals exposed (test that they are undefined)
+- [x] Unit tests for every API above; port cases from `src/test/java/.../JsClientTest.kt`
 
 ## M5 — Runner (`internal/runner`)
 
