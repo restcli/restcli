@@ -1,0 +1,4 @@
+### ok
+GET {{host}}/json
+
+> {% client.test("ok", function () { client.assert(response.body.id === 42); }); %}

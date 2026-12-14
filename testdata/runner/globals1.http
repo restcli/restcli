@@ -1,0 +1,7 @@
+### set-token
+GET {{host}}/json
+
+> {%
+    client.global.set("token", response.body.token);
+    client.test("status 200", function () { client.assert(response.status === 200); });
+%}

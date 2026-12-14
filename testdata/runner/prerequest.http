@@ -1,0 +1,12 @@
+### pre
+< {%
+    request.variables.set("q", "fromPre");
+    client.global.set("pre", request.environment.get("host") !== null);
+%}
+GET {{host}}/echo?q={{q}}
+
+> {%
+    client.test("pre var used", function () {
+        client.assert(response.body.query === "q=fromPre", response.body.query);
+    });
+%}

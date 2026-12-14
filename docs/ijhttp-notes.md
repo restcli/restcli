@@ -189,3 +189,15 @@ Record each finding with the ijhttp version it was checked against.
   - Stored global objects are re-created from JSON, so key order in a later script is
     sorted (Go maps); `response.body` keeps wire key order (parsed with the VM's
     `JSON.parse` after Go-side validation).
+
+### Runner (M5)
+
+- **restcli decision** (restcli-only / divergences):
+  - `client.setNextRequest(name)` jumps to the first request named `name` in the current
+    file after the handlers finish; `_END_` stops the file; an unknown name is a warning
+    and execution continues in order (Kotlin behaviour). A per-file step limit
+    (`runner.DefaultMaxSteps`) stops setNextRequest cycles and fails the file.
+  - A failed pre-request script (or missing external script) marks the request failed and
+    the request is **not sent**; ijhttp crashes the whole run instead.
+  - Exit code 1 when any file fails to parse, any request fails (resolve/transport error,
+    script error, failed test); 0 otherwise.

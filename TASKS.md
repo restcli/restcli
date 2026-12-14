@@ -124,12 +124,12 @@ restcli-only features such as `setNextRequest`).
 
 ## M5 — Runner (`internal/runner`)
 
-- [ ] Execute files in CLI order; requests sequentially; globals shared across all files in one run
-- [ ] Per request: pre-request script → resolve variables → HTTP → response handler
-- [ ] `setNextRequest(name)`: jump to named request within the current file after the handler finishes (match old Kotlin semantics in `HttpRequestFilesExecutor.kt`; unknown name → error per old behaviour)
-- [ ] Script/HTTP errors mark the request failed and continue
-- [ ] Produce a run model: per file → per request → tests (name, passed, message, logs), errors, durations
-- [ ] Exit code: 0 all passed, non-zero otherwise (exact codes per ijhttp)
+- [x] Execute files in CLI order; requests sequentially; globals shared across all files in one run
+- [x] Per request: pre-request script → resolve variables → HTTP → response handler
+- [x] `setNextRequest(name)`: jump to named request within the current file after the handler finishes (match old Kotlin semantics in `HttpRequestFilesExecutor.kt`; unknown name → warning + continue in order, as the Kotlin code did; `_END_` stops the file; loop guard `MaxSteps`)
+- [x] Script/HTTP errors mark the request failed and continue (failed pre-request script → request not sent)
+- [x] Produce a run model: per file → per request → tests (name, passed, message, logs), errors, durations
+- [x] Exit code: 0 all passed, non-zero otherwise (ijhttp: 1 on any failure)
 
 ## M6 — CLI & reporting (`internal/cli`, `internal/report`)
 

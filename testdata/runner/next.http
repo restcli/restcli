@@ -1,0 +1,24 @@
+### A
+GET {{host}}/echo?r=A
+
+> {% client.setNextRequest("C"); %}
+
+### B
+GET {{host}}/echo?r=B
+
+### C
+GET {{host}}/echo?r=C
+
+> {% client.setNextRequest("unknown"); %}
+
+### D
+GET {{host}}/echo?r=D
+
+> {%
+    var n = (client.global.get("n") || 0) + 1;
+    client.global.set("n", n);
+    client.setNextRequest(n < 3 ? "D" : "_END_");
+%}
+
+### E
+GET {{host}}/echo?r=E

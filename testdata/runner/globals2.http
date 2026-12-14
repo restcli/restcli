@@ -1,0 +1,10 @@
+@prefix = file-{{token}}
+
+### use-token
+GET {{host}}/echo?t={{token}}&p={{prefix}}
+
+> {%
+    client.test("token from file1", function () {
+        client.assert(response.body.query === "t=abc&p=file-abc", response.body.query);
+    });
+%}

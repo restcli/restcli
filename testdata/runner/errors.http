@@ -1,0 +1,31 @@
+### throws
+GET {{host}}/echo?r=throws
+
+> {%
+    client.test("before", function () {});
+    throw new Error("outside boom");
+%}
+
+### pre-syntax
+< {% this is not js %}
+GET {{host}}/echo?r=pre-syntax
+
+### transport
+GET http://127.0.0.1:1/unreachable
+
+> {% client.test("never", function () {}); %}
+
+### missing-script
+GET {{host}}/echo?r=missing
+
+> ./does-not-exist.js
+
+### failing-test
+GET {{host}}/echo?r=failing
+
+> {% client.test("fails", function () { client.assert(false, "nope"); }); %}
+
+### ok
+GET {{host}}/echo?r=ok
+
+> {% client.test("ok", function () { client.assert(response.status === 200); }); %}
