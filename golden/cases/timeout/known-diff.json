@@ -1,0 +1,6 @@
+{
+  "tests": [
+    {"request": "http.slow", "test": "Response", "compare": "passed",
+     "reason": "transport error text is runtime-specific (Netty ReadTimeoutException vs Go i/o timeout); only failure is compared"}
+  ]
+}

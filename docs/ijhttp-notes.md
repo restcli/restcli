@@ -276,4 +276,28 @@ Record each finding with the ijhttp version it was checked against.
   - Read timeout → only a `Response` testcase failed with
     `io.netty.handler.timeout.ReadTimeoutException`; script syntax errors carry a GraalJS
     message (`SyntaxError: <file>:13:0 Expected } but found eof`).
-- **restcli decision**: decided in the M7 comparison step.
+  - Probe (2026.3, `typeof`/`Array.isArray` per `Content-Type`): XML (`application/xml`,
+    `text/xml`, `*+xml`) → a GraalJS DOM document (`XmlDomDocument`: `documentElement`,
+    `getElementsByTagName(..).item(i)`, `xpath(doc, expr)` global; `JSON.stringify` → `{}`).
+    Binary → a JS array of unsigned byte values (`[64,22,147,56]`): `image/*`, `audio/*`,
+    `font/*`, `multipart/*`, `application/octet-stream|pdf|zip|grpc|protobuf|x-unknown`
+    **and `application/javascript`**. Strings: no content type, `text/*` (incl. `text/csv`,
+    `text/html`), `application/x-www-form-urlencoded|x-yaml|graphql`, malformed `*+json`.
+    Odd: `application/x-ndjson` and `text/event-stream` also gave a (non-array) object.
+- **restcli decision** (`go test ./golden/...` compares restcli with the snapshots;
+  intentional differences are listed per case in `golden/cases/<case>/known-diff.json`):
+  - **Matched**: binary bodies are an array of byte values 0–255 (`isBinaryMime`:
+    image/audio/video/font/multipart and `application/*` except JSON/XML/`+json`/`+xml`
+    and known text formats). `@no-cookie-jar` now sends cookies set during the request's
+    own redirect chain (per-request overlay jar), still never stores them.
+  - **Intentional** (allowlisted):
+    - XML stays a **string** (no DOM / `xpath()`): out of scope for now (spec decision),
+      `bodies` → `http.xml/xml string` ignored. Candidate for a later milestone.
+    - `application/javascript` (and other text-like `application/*` subtypes) stay a
+      string; ijhttp's byte array for JS looks accidental. Not in a golden case.
+    - `client.global.isEmpty()` returns the real state; ijhttp always returns `false`
+      (bug, not copied): `script-api` → `isEmpty initially`, `isEmpty after clearAll`.
+    - Error message text is engine-specific: only the error class is compared for
+      `script-errors` → `type error` (GraalJS `of null` vs goja `of undefined`) and the
+      syntax-error `Response Handler`; transport errors only pass/fail (`timeout` →
+      `http.slow/Response`: Netty `ReadTimeoutException` vs Go `i/o timeout`).

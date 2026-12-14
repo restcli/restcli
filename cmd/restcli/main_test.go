@@ -169,3 +169,44 @@ func TestEndToEndPassAndUsage(t *testing.T) {
 		}
 	}
 }
+
+// TestEndToEndSetNextRequest drives client.setNextRequest (restcli-only, not in
+// the ijhttp golden tests) through the CLI: jump forward, unknown name (warning,
+// continue in order), self-loop and _END_.
+func TestEndToEndSetNextRequest(t *testing.T) {
+	bin := buildBinary(t)
+	srv := mockServer(t)
+	reportDir := filepath.Join(t.TempDir(), "rep")
+	cmd := exec.Command(bin, "-V", "host="+srv.URL, "--report", reportDir,
+		filepath.Join("..", "..", "testdata", "runner", "next.http"))
+	cmd.Env = append(os.Environ(), "NO_COLOR=1")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("exit = %v, want 0\n%s", err, out)
+	}
+	for _, want := range []string{"unknown", "5 requests completed, 0 have failed tests", "RUN SUCCESSFUL"} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("output lacks %q\n%s", want, out)
+		}
+	}
+	if strings.Contains(string(out), "'B'") || strings.Contains(string(out), "'E'") {
+		t.Errorf("B or E executed:\n%s", out)
+	}
+	raw, err := os.ReadFile(filepath.Join(reportDir, "report.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got report.JUnitSuites
+	if err := xml.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	var order []string
+	for _, c := range got.Suites[0].Cases {
+		if c.Name == "Response" {
+			order = append(order, c.Classname)
+		}
+	}
+	if strings.Join(order, ",") != "http.A,http.C,http.D,http.D,http.D" {
+		t.Errorf("request order = %v\n%s", order, raw)
+	}
+}

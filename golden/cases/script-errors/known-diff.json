@@ -1,0 +1,8 @@
+{
+  "tests": [
+    {"request": "http.failing_tests", "test": "type error", "compare": "kind",
+     "reason": "engine-specific message text (GraalJS 'of null' vs goja 'of undefined'); only the error class is compared"},
+    {"request": "http.syntax_error", "test": "Response Handler", "compare": "kind",
+     "reason": "engine-specific SyntaxError text and position format; only the error class is compared"}
+  ]
+}

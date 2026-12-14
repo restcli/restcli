@@ -23,4 +23,8 @@ jobs:
       - name: Vet
         run: go vet ./...
       - name: Test
-        run: go test ./...
+        # Golden tests run once, in their own step on Linux.
+        run: go test -skip '^TestGolden$' ./...
+      - name: Golden (restcli vs recorded ijhttp snapshots)
+        if: runner.os == 'Linux'
+        run: go test -count=1 -run '^TestGolden$' -v ./golden/

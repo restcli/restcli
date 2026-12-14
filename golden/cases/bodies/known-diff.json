@@ -1,0 +1,6 @@
+{
+  "tests": [
+    {"request": "http.xml", "test": "xml string", "compare": "ignore",
+     "reason": "ijhttp exposes XML bodies as a DOM document (plus xpath()); restcli keeps XML as a string (out of scope, see docs/ijhttp-notes.md)"}
+  ]
+}

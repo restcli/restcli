@@ -1,0 +1,8 @@
+{
+  "tests": [
+    {"request": "http.globals_set", "test": "isEmpty initially", "compare": "ignore",
+     "reason": "ijhttp bug: client.global.isEmpty() is always false; restcli returns true for an empty store"},
+    {"request": "http.clearAll", "test": "isEmpty after clearAll", "compare": "ignore",
+     "reason": "ijhttp bug: client.global.isEmpty() is always false; restcli returns true after clearAll()"}
+  ]
+}

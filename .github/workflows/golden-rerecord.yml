@@ -1,0 +1,73 @@
+name: Golden re-record
+
+# Re-records golden/snapshots with the latest ijhttp image and fails (and
+# opens/updates an issue) when the recorded behaviour drifted.
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  rerecord:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Pull latest ijhttp
+        run: docker pull jetbrains/intellij-http-client:latest
+      - name: Record
+        env:
+          GOTOOLCHAIN: local
+        run: make golden-record
+      - name: Check drift
+        id: drift
+        run: |
+          git add -N golden/snapshots
+          if git diff --quiet -- golden/snapshots; then
+            echo "drift=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "drift=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- golden/snapshots
+            git diff -- golden/snapshots > snapshot.diff
+          fi
+      - name: Open or update drift issue
+        if: steps.drift.outputs.drift == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Golden snapshots drifted from latest ijhttp"
+          version=$(docker run --rm jetbrains/intellij-http-client --version 2>&1 | head -n 5 || true)
+          {
+            echo "\`make golden-record\` with the latest \`jetbrains/intellij-http-client\` image changed \`golden/snapshots\`."
+            echo
+            echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            echo '```'
+            echo "$version"
+            echo '```'
+            echo
+            echo '<details><summary>Snapshot diff</summary>'
+            echo
+            echo '```diff'
+            head -c 60000 snapshot.diff
+            echo '```'
+            echo '</details>'
+          } > body.md
+          gh label create golden-drift --color D93F0B --description "ijhttp behaviour changed" 2>/dev/null || true
+          num=$(gh issue list --state open --label golden-drift --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body-file body.md
+          else
+            gh issue create --title "$title" --label golden-drift --body-file body.md
+          fi
+      - name: Fail on drift
+        if: steps.drift.outputs.drift == 'true'
+        run: |
+          echo "::error::golden/snapshots drifted from the latest ijhttp; see the opened issue"
+          exit 1

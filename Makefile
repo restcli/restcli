@@ -19,9 +19,10 @@ test:
 lint:
 	$(GO) vet ./...
 
-# Golden comparison against recorded ijhttp snapshots (implemented in M7).
+# Golden comparison: restcli vs recorded ijhttp snapshots (mock server on 127.0.0.1:18080;
+# GOLDEN_ADDR overrides). Intentional diffs: golden/cases/<case>/known-diff.json.
 golden:
-	$(GO) test ./golden/...
+	$(GO) test -count=1 ./golden/...
 
 # Re-record golden/snapshots with ijhttp in Docker (needs Docker; starts the mock
 # server on :18080). GOLDEN_BASE_URL is the mock as seen from the container

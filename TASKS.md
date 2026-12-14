@@ -30,7 +30,9 @@ restcli-only features such as `setNextRequest`).
   - Out of scope: `crypto`, `jsonPath`, `request.body/url/headers.getRaw()`,
     `response.body.onEachLine`, ES `import`.
 - **`response.body`**: `application/json` or `*+json` → parsed object (on parse error fall
-  back to string, never throw); everything else (text, xml, html, binary) → string.
+  back to string, never throw); binary media types (image/audio/video/font/multipart,
+  non-text `application/*`) → array of byte values (M7, matches ijhttp); everything else
+  (text, xml, html) → string.
 - **Async**: drain goja's microtask/job queue after each script so `async`/`.then` work.
   No `setTimeout`, no network/fs/process access from JS.
 - **Trust model**: scripts are trusted; only a per-script timeout (default 5 s, via
@@ -145,10 +147,10 @@ restcli-only features such as `setNextRequest`).
 - [x] Mock server (`golden/mockserver`, Go `httptest` on fixed port) replacing httpbin endpoints used by fixtures: `/status/{code}`, `/get`, `/post`, `/headers`, `/redirect/{n}`, `/cookies/set`, `/json`, `/xml`, `/html`, `/bytes/{n}`, `/delay/{s}`, plus `+json` content type
 - [x] Golden cases (`golden/cases/<name>/*.http` + env files) covering: every parser syntax, env precedence, dynamic vars (assert shape only), every script API, JSON/non-JSON bodies, malformed JSON, async tests, script syntax error, exception outside test, timeout, redirects, cookies, multipart, multiple files sharing globals, failing assertions
 - [x] `make golden-record`: start mock server, run ijhttp in Docker (`--network host` or host.docker.internal), normalise output (strip timings, ports, UUIDs) → `golden/snapshots/<case>.json` + JUnit XML; commit snapshots
-- [ ] `make golden` / `go test ./golden/...`: run restcli binary on each case, normalise identically, compare semantically (request order, test name → pass/fail, JUnit structure, exit code, final globals)
-- [ ] Fix every divergence found in M1–M6 code; document intentional ones in `docs/ijhttp-notes.md`
-- [ ] Separate non-golden tests for `setNextRequest` (restcli-only)
-- [ ] CI: golden comparison in normal `go.yml`; new scheduled workflow `golden-rerecord.yml` (weekly) that re-records with latest ijhttp and fails / opens an issue on drift
+- [x] `make golden` / `go test ./golden/...`: run restcli binary on each case, normalise identically, compare semantically (request order, test name → pass/fail, JUnit structure, exit code, final globals)
+- [x] Fix every divergence found in M1–M6 code; document intentional ones in `docs/ijhttp-notes.md`
+- [x] Separate non-golden tests for `setNextRequest` (restcli-only)
+- [x] CI: golden comparison in normal `go.yml`; new scheduled workflow `golden-rerecord.yml` (weekly) that re-records with latest ijhttp and fails / opens an issue on drift
 
 ## M8 — Release
 
