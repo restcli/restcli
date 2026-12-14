@@ -9,8 +9,8 @@ import (
 
 	"github.com/dop251/goja"
 
-	"github.com/restcli/restcli/internal/env"
-	"github.com/restcli/restcli/internal/httpexec"
+	"github.com/restcli/restcli/v3/internal/env"
+	"github.com/restcli/restcli/v3/internal/httpexec"
 )
 
 // session is the per-run bridge state between Go and one VM.

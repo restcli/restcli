@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/restcli/restcli/internal/parser"
+	"github.com/restcli/restcli/v3/internal/parser"
 )
 
 // Request is a request with every `{{var}}` resolved, ready for the HTTP executor.

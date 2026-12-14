@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/restcli/restcli/internal/report"
+	"github.com/restcli/restcli/v3/internal/report"
 )
 
 // buildBinary compiles the CLI once per test binary run.

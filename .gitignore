@@ -23,20 +23,6 @@ crashlytics-build.properties
 fabric.properties
 
 
-### Gradle template
-.gradle
-/build/
-
-# Ignore Gradle GUI config
-gradle-app.setting
-
-# Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
-!gradle-wrapper.jar
-
-# Cache of project
-.gradletasknamecache
-/test-reports/
-
 ### Go
 /bin/
 /dist/

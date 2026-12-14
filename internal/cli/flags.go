@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/restcli/restcli/internal/report"
+	"github.com/restcli/restcli/v3/internal/report"
 )
 
 // Options are the parsed command-line options (ijhttp 2026.3 flag set).

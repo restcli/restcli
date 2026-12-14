@@ -8,10 +8,10 @@ import (
 	"os/signal"
 	"path/filepath"
 
-	"github.com/restcli/restcli/internal/env"
-	"github.com/restcli/restcli/internal/httpexec"
-	"github.com/restcli/restcli/internal/report"
-	"github.com/restcli/restcli/internal/runner"
+	"github.com/restcli/restcli/v3/internal/env"
+	"github.com/restcli/restcli/v3/internal/httpexec"
+	"github.com/restcli/restcli/v3/internal/report"
+	"github.com/restcli/restcli/v3/internal/runner"
 )
 
 // Exit codes.

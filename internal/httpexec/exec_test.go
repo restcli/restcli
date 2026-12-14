@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/restcli/restcli/internal/env"
-	"github.com/restcli/restcli/internal/parser"
+	"github.com/restcli/restcli/v3/internal/env"
+	"github.com/restcli/restcli/v3/internal/parser"
 )
 
 func hdr(kv ...string) []parser.Header {

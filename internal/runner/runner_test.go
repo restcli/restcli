@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/restcli/restcli/internal/env"
+	"github.com/restcli/restcli/v3/internal/env"
 )
 
 type server struct {

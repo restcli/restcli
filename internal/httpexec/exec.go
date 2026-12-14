@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/restcli/restcli/internal/env"
-	"github.com/restcli/restcli/internal/parser"
+	"github.com/restcli/restcli/v3/internal/env"
+	"github.com/restcli/restcli/v3/internal/parser"
 )
 
 // ijhttp CLI defaults (see docs/ijhttp-notes.md, "HTTP executor").

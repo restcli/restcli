@@ -3,10 +3,10 @@ package runner
 import (
 	"time"
 
-	"github.com/restcli/restcli/internal/env"
-	"github.com/restcli/restcli/internal/httpexec"
-	"github.com/restcli/restcli/internal/parser"
-	"github.com/restcli/restcli/internal/script"
+	"github.com/restcli/restcli/v3/internal/env"
+	"github.com/restcli/restcli/v3/internal/httpexec"
+	"github.com/restcli/restcli/v3/internal/parser"
+	"github.com/restcli/restcli/v3/internal/script"
 )
 
 // Run is the outcome of one run over all .http files. It keeps raw data only;

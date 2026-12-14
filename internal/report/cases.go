@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/restcli/restcli/internal/runner"
-	"github.com/restcli/restcli/internal/script"
+	"github.com/restcli/restcli/v3/internal/runner"
+	"github.com/restcli/restcli/v3/internal/script"
 )
 
 // Pseudo test-case names ijhttp adds for every request.

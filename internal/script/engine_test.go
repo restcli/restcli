@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/restcli/restcli/internal/env"
-	"github.com/restcli/restcli/internal/httpexec"
-	"github.com/restcli/restcli/internal/parser"
+	"github.com/restcli/restcli/v3/internal/env"
+	"github.com/restcli/restcli/v3/internal/httpexec"
+	"github.com/restcli/restcli/v3/internal/parser"
 )
 
 func jsonResp(mime, body string) *httpexec.Response {

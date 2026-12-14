@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/restcli/restcli/internal/report"
+	"github.com/restcli/restcli/v3/internal/report"
 )
 
 func TestParse(t *testing.T) {

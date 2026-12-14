@@ -1,5 +1,6 @@
 GO      ?= go
-VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+# Only v3+ semver tags count (older v1/v2 and master-* tags belong to the Kotlin era).
+VERSION ?= $(shell git describe --tags --match 'v[3-9]*' --dirty 2>/dev/null || echo 3.0.0-dev)
 BIN     := bin/restcli$(shell $(GO) env GOEXE)
 LDFLAGS := -s -w -X main.version=$(VERSION)
 # Binary size budget (20 MB).

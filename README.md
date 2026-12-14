@@ -1,15 +1,3 @@
-Jetbrains released a new cli client.
-
-Please check it.
-
-This repository will no longer active development.
-
-Thank you for trying & feedback.
-
-I learn so much from all you guys here.
-
-Blog: [http-client-cli-run-requests-and-tests-on-ci](https://blog.jetbrains.com/idea/2022/12/http-client-cli-run-requests-and-tests-on-ci/)
-
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All Contributors](https://img.shields.io/badge/all_contributors-9-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
@@ -21,194 +9,250 @@ Blog: [http-client-cli-run-requests-and-tests-on-ci](https://blog.jetbrains.com/
   <br>
 </h1>
 
-<h4 align="center">A missing commandline application for execute <a href="https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html" target="_blank">IntelliJ HTTP Client file</a>.</h4>
+<h4 align="center">Run <a href="https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html">JetBrains HTTP Client</a> <code>.http</code> files from the command line. A drop-in replacement for <code>ijhttp</code> in one static binary.</h4>
 
 <p align="center">
-  <a href="https://github.com/restcli/restcli/releases/">
-    <img src="https://img.shields.io/badge/restcli-latest-brightgreen"
-         alt="restcli">
-  </a>
-  <a href="https://github.com/restcli/restcli/blob/master/LICENSE">
-      <img src="https://img.shields.io/badge/license-MIT-blue"
-           alt="restcli">
-    </a>    
-  <a href="https://paypal.me/quangson8128">
-    <img src="https://img.shields.io/badge/$-donate-ff69b4.svg?maxAge=2592000&amp;style=flat">
-  </a>
+  <a href="https://github.com/restcli/restcli/releases/"><img src="https://img.shields.io/github/v/release/restcli/restcli" alt="release"></a>
+  <a href="https://github.com/restcli/restcli/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license"></a>
+  <a href="https://paypal.me/quangson8128"><img src="https://img.shields.io/badge/$-donate-ff69b4.svg?maxAge=2592000&amp;style=flat" alt="donate"></a>
 </p>
 
-<p align="center">
-  <a href="#key-features">Key Features</a> •
-  <a href="#how-to-use">How To Use</a> •
-  <a href="#download">Download</a> •
-  <a href="#credits">Credits</a> •
-  <a href="#license">License</a> •
-  <a href="https://www.producthunt.com/posts/intellij-rest-cli">Producthunt</a>
-</p>
+restcli runs the `.http` / `.rest` files you write in IntelliJ IDEA (or any JetBrains IDE)
+in CI. It accepts the same flags as JetBrains `ijhttp`, runs the same response handler
+scripts, and writes the same JUnit XML report, but it is a single static Go binary
+(about 14 MB): no Java, no JVM start-up, no Docker required.
 
-![screenshot](images/restcli_screenshots.png)
+- Same command line as `ijhttp` (`-e`, `-v`, `-p`, `-V`, `-P`, `-L`, `--report`, ...)
+- JavaScript response handlers and pre-request scripts (ES2015+, `async`/`Promise`)
+- `http-client.env.json` / `http-client.private.env.json` with ijhttp's precedence rules
+- JUnit report with ijhttp's structure, exit code `1` on any failure
+- Behaviour checked against recorded `ijhttp` runs on every commit (golden tests)
+- Extras: `client.setNextRequest`, env file auto-discovery, `$shared` env, `console.*`
 
-## Key Features
-* Written in Kotlin 🤩
-* Execute Intellij HTTP request files
-* Running test script including:
-    - Embedded script inside HTTP request file
-    - Include external javascript test file
-* Loading and inject environment variables from
-    - http-client.env.json
-    - http-client.private.env.json
-* Cross-platform 💻🖥️
-  - Windows, macOS, and Linux ready.
-* Beautiful request log 🤑🤑🤑
-  - Request & response detail
-  - Test result table  
-* Easy to custom via command-line arguments 😎
-  - Custom logging request
-  - Inject environment name
-* Generate test report - JUnit format.  🥰🥰🥰
-* Support setNextRequest. So you can custom flexible the test flow. ✨✨✨
+## Install
 
-##### Demo
-![demo-rest-cli](images/demo-rest-cli.gif)
+**GitHub releases**: download the archive for your platform (Linux, macOS, Windows;
+amd64 or arm64) from the [releases page](https://github.com/restcli/restcli/releases),
+unpack it and put `restcli` on your `PATH`.
 
-**1. Show detail request/response including test result**
-
-<img alt="request-with-test-success" src="images/request-with-test-success.png" width="480">
-<img alt="request-with-test-failed" src="images/request-with-test-failed.png" width="480">
-
-**2. Test result table**
-
-<img alt="test-result-table" src="images/test-result-table.png" width="480">
-
-**3. Generate JUnit test report (XML) that can be viewed by other tools such as xunit-viewer**
-
-<img alt="generate-junit-test-report" src="images/generate-junit-test-report.png" width="480">
-
-## How To Use
-
-The fastest way to get rest cli is to download the jar from [releases tab](https://github.com/restcli/restcli/releases)
-
-```
-Usage: rest-cli [-hkV] [-d=<environmentFilesDirectory>] [-D=<decorator>]
-                [-e=<environmentName>] [-l=<logLevel>] [-t=<requestTimeout>]
-                [-G=<String=String>]... [-P=<String=String>]... FILES...
-IntelliJ RestCli
-      FILES...     Path to one ore more http script files.
-  -d, --env-dir=<environmentFilesDirectory>
-                   Directory where config files are (default: current directory)
-                   (http-client.env.json/http-client.private.env.json).
-  -D, --decorator=<decorator>
-                   Decorator for private env variables
-                   Valid values: NOOP, THREE_STAR, FULL_STAR, MIDDLE_STAR
-  -e, --env=<environmentName>
-                   Name of the environment in config file
-                   (http-client.env.json/http-client.private.env.json).
-  -G, --global-env=<String=String>
-                   Public environment variables
-  -h, --help       Show this help message and exit.
-  -k, --insecure   Disable ssl validation
-  -l, --log-level=<logLevel>
-                   Config log level while the executor running.
-                   Valid values: NONE, BASIC, HEADERS, BODY
-  -P, --private-env=<String=String>
-                   Private environment variables
-  -t, --timeout=<requestTimeout>
-                   Number of milliseconds for request timeout, default=3000
-  -V, --version    Print version information and exit.
+```sh
+VERSION=3.0.0
+curl -sSL "https://github.com/restcli/restcli/releases/download/v${VERSION}/restcli_${VERSION}_linux_amd64.tar.gz" \
+  | tar -xz restcli
+sudo mv restcli /usr/local/bin/
 ```
 
-#### Example
-```bash
-# Move to the folder that contains your http files.
-$ cd requests
+**Homebrew** (macOS, Linux): every release has a `restcli.rb` formula attached.
 
-$ tree
-├── get-requests.http
-├── http-client.env.json
-├── http-client.private.env.json
-├── post-requests.http
-├── request-form-data.json
-├── requests-with-authorization.http
-├── requests-with-tests.http
-└── test_script.js
-
-$ java -jar /path/to/restcli.jar -e "test" get-requests.http
+```sh
+curl -sSLO https://github.com/restcli/restcli/releases/latest/download/restcli.rb
+brew install --formula ./restcli.rb
 ```
 
-Note: This application required you to install `java` on your machine.
+**Docker**: build the distroless image from this repository and mount your files.
 
-## Download
+```sh
+docker build --build-arg VERSION=3.0.0 -t restcli .
+docker run --rm -v "$PWD:/work" -w /work restcli -e dev api.http
+```
 
-You can [download](https://github.com/restcli/restcli/releases) the latest version of restcli for Windows, macOS, and Linux.
+**Go** (1.25 or newer):
 
-## Credits
+```sh
+go install github.com/restcli/restcli/v3/cmd/restcli@latest
+```
 
-This software uses the following open-source packages:
+## Usage
 
-- [Jflex](https://jflex.de/) -  a lexical analyzer generator (also known as scanner generator) for Java.
-- [PicoCli](https://picocli.info/) - a mighty tiny command line interface
-- [okhttp](https://github.com/square/okhttp) - the way modern applications network. It’s how we exchange data & media. Doing HTTP efficiently makes your stuff load faster and saves bandwidth.
-- [picnic](https://github.com/JakeWharton/picnic) - A Kotlin DSL and Java/Kotlin builder API for constructing HTML-like tables that can be rendered to text.
-- [mordant](https://github.com/ajalt/mordant) - Full-featured text styling for Kotlin command-line applications.
+```
+restcli [options] files...
+```
 
-Thanks Jetbrains for a [free license](https://www.jetbrains.com/community/opensource/#support)
+Files run in the order given, requests run top to bottom, and `client.global` is shared by
+all files of one run.
 
-<a href="https://www.jetbrains.com/community/opensource/#support">
-  <img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.png" alt="JetBrains Logo (Main) logo." width="200" />
-</a>
+| Option | Meaning |
+|---|---|
+| `-e, --env=<name>` | Environment name in the env files |
+| `-v, --env-file=<file>` | Public env file (`http-client.env.json`) |
+| `-p, --private-env-file=<file>` | Private env file (`http-client.private.env.json`) |
+| `-V, --env-variables=<key=value>` | Public variable, repeatable |
+| `-P, --private-env-variables=<key=value>` | Private variable, repeatable |
+| `-L, --log-level=<level>` | `BASIC` (default), `HEADERS` or `VERBOSE` |
+| `-r, --report[=<dir>]` | Write a JUnit report to `<dir>/report.xml` (default dir `reports`) |
+| `--insecure` | Accept any TLS certificate |
+| `--proxy=<url>` | Proxy `scheme://login:password@host:port` (`http`, `https`, `socks`) |
+| `--connect-timeout=<ms>` | Connect timeout, default 3000 (0 = none) |
+| `-t, --socket-timeout=<ms>` | Socket read timeout, default 10000 (0 = none) |
+| `-D, --docker-mode`, `--js`, `--no-progress` | Accepted for ijhttp compatibility, ignored |
+| `--version`, `-h, --help` | Print version / help |
+
+Exit code: `0` when every request and test passed, `1` on any failure, `2` on usage errors.
+
+```sh
+# Use the dev environment from env files next to api.http, write reports/report.xml
+restcli -e dev --report api.http
+
+# Explicit env files and overrides, as with ijhttp
+restcli -v http-client.env.json -p http-client.private.env.json -e staging \
+  -V host=https://staging.example.com -P token="$TOKEN" -L HEADERS a.http b.http
+```
+
+Example `.http` file:
+
+```http
+@base = {{host}}/api
+
+### Log in
+# @name login
+POST {{base}}/login
+Content-Type: application/json
+
+{"user": "{{user}}", "password": "{{password}}"}
+
+> {%
+  client.test("logged in", () => {
+    client.assert(response.status === 200, "status " + response.status);
+  });
+  client.global.set("token", response.body.token);
+%}
+
+### Profile
+< {% request.variables.set("ts", Date.now().toString()); %}
+GET {{base}}/me?ts={{ts}}
+Authorization: Bearer {{token}}
+
+> ./checks/profile.js
+```
+
+Supported syntax: `###` separators (with titles), `# @name`, `# @no-redirect`,
+`# @no-cookie-jar`, `# @no-log`, in-file variables `@x = y`, `{{var}}` in URL, headers and
+bodies (including body files), dynamic variables (`$uuid`, `$timestamp`, `$isoTimestamp`,
+`$randomInt`, `$random.uuid|integer|float|alphabetic|alphanumeric|hexadecimal|email`),
+multi-line URLs, `HTTP/1.1` / `HTTP/2`, body from file `< ./body.json`, multipart bodies,
+inline scripts `> {% %}` / `< {% %}` and external scripts `> ./x.js` / `< ./x.js` (paths are
+relative to the `.http` file).
+
+## Script API
+
+Scripts run in [goja](https://github.com/dop251/goja), an ES2015+ engine: arrow functions,
+classes, destructuring, template strings, `async`/`await` and promises work. Each script
+gets a fresh VM (top-level variables do not leak between scripts) and has a 5 s timeout.
+There is no `require`, `import`, file system, network, process or timer access.
+
+**Response handler** (`> {% ... %}`):
+
+| API | Notes |
+|---|---|
+| `client.test(name, fn)` | Records a test; a throw or failed assert inside fails it |
+| `client.assert(cond, message?)` | Throws an assertion error when `cond` is falsy |
+| `client.log(...args)` | Log line (printed by restcli, objects as JSON) |
+| `client.global.set/get/isEmpty/clear/clearAll` | Values shared across requests and files; objects, arrays, numbers and booleans keep their type |
+| `client.setNextRequest(name)` | restcli extension, see below |
+| `response.status` | Number |
+| `response.body` | Parsed value for `application/json` and `*+json` (string if malformed); array of byte values for binary types (images, `application/octet-stream`, ...); string otherwise |
+| `response.headers.valueOf(name)` / `valuesOf(name)` | Case-insensitive; `null` / `[]` when missing |
+| `response.contentType.mimeType` / `.charset` | |
+
+**Pre-request script** (`< {% ... %}`): `request.variables.set(name, value)` /
+`get(name)`, `request.environment.get(name)`, `client.global.*`, `client.log`.
+
+Not supported: `crypto`, `jsonPath`, `xpath` and the XML DOM, `request.body/url/headers`
+(`getRaw()` etc.), `response.body.onEachLine`, ES modules.
+
+## restcli extensions
+
+- **`client.setNextRequest(name)`**: after the current handler, jump to the first request
+  named `name` (`# @name` or `### name`) in the same file. `_END_` stops the file. An unknown
+  name prints a warning and execution continues in order. A step limit stops endless loops.
+
+  ```http
+  ### poll
+  GET {{host}}/job/{{id}}
+
+  > {%
+    if (response.body.state !== "done") client.setNextRequest("poll");
+  %}
+  ```
+
+- **Env file auto-discovery**: with `-e` but without `-v`/`-p`, restcli uses
+  `http-client.env.json` and `http-client.private.env.json` next to the first file
+  (ijhttp exits with an error).
+- **`$shared` environment**: values under `"$shared"` in the env files are the lowest
+  layer, as in the IDE (the ijhttp CLI ignores them).
+- **`console.log/info/warn/error/debug`**: same as `client.log`.
+- A failing pre-request script marks the request failed, skips it, and the run continues
+  (ijhttp aborts the whole run).
+
+## Differences from ijhttp
+
+Details are in [docs/ijhttp-notes.md](docs/ijhttp-notes.md).
+
+| Area | ijhttp | restcli |
+|---|---|---|
+| JS engine | GraalJS | goja (error messages and stack lines differ; the error class matches) |
+| XML responses | DOM document + `xpath()` | String |
+| `application/javascript` body | Byte array | String |
+| `client.global.isEmpty()` | Always `false` | Real state |
+| `client.log` output | Not printed | Printed under the request |
+| `$shared` env | Ignored | Lowest layer |
+| `-e` without env files | Error | Auto-discovers files next to the first `.http` file |
+| Exception in pre-request script | Aborts the run | Request failed, run continues |
+| Array env values (request iteration) | Supported | Not supported |
+| `@no-log` | Ignored by the CLI | Hides header/body details |
+| `--report a.http` | Uses `a.http` as the report dir | Treats `.http`/`.rest` as a file; creates parent dirs |
+| `-D`, `--js` | Docker mode / engine choice | Accepted and ignored |
+| Console format | ijhttp's | Own format, same summary lines (`RUN SUCCESSFUL` / `RUN FAILED`) |
+| JUnit XML | | Same structure; `<x></x>` instead of `<x/>`; extra `Parse` / `Run` cases for unparsable files and aborted runs |
+
+## Migrating from restcli v2
+
+restcli 3 needs no Java: replace `java -jar restcli.jar` with `restcli`. Flags changed to
+match ijhttp:
+
+| v2 | v3 |
+|---|---|
+| `-e, --env` | `-e, --env` (unchanged) |
+| `-d, --env-dir=<dir>` | `-v <dir>/http-client.env.json -p <dir>/http-client.private.env.json`, or nothing when the files are next to the first `.http` file |
+| `-G, --global-env=k=v` | `-V k=v` |
+| `-P, --private-env=k=v` | `-P k=v` (same short flag, long name `--private-env-variables`) |
+| `-l, --log-level=NONE\|BASIC\|HEADERS\|BODY` | `-L BASIC\|HEADERS\|VERBOSE` (`BODY` → `VERBOSE`; `NONE` dropped) |
+| `-t, --timeout=<ms>` | `-t, --socket-timeout=<ms>` and `--connect-timeout=<ms>` |
+| `-k, --insecure` | `--insecure` |
+| `-D, --decorator` | Dropped (no private value masking); `-D` is now ijhttp's ignored `--docker-mode` |
+| `-V, --version` | `--version` (`-V` now sets env variables) |
+| JUnit report always written | `--report[=<dir>]` |
+
+Scripts written for v2 keep working, including `client.setNextRequest`. A failing script
+no longer stops the run; the exit code is `1` when anything failed.
+
+## Development
+
+Requires Go 1.25+.
+
+```sh
+make build          # bin/restcli (static, size checked < 20 MB)
+make test           # go test ./... (includes the golden comparison)
+make lint           # go vet ./...
+make golden         # compare restcli with the recorded ijhttp snapshots
+make golden-record  # re-record snapshots with ijhttp (needs Docker)
+make dist           # goreleaser snapshot build of all platforms (needs goreleaser)
+```
+
+Layout: `cmd/restcli` (main), `internal/{parser,env,httpexec,script,runner,report,cli}`,
+`golden/` (mock server, cases, snapshots), `testdata/`. Releases are built by goreleaser
+when a `v*` tag is pushed (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## Support
 
-If you need help, please don't hesitate to [file an issue](https://github.com/restcli/restcli/issues/new).
- 
+If you need help, please [file an issue](https://github.com/restcli/restcli/issues/new).
+Small PRs are welcome; for larger ones please open an issue to discuss first.
 
-## Sponsoring
+Thanks to JetBrains for a [free open source license](https://www.jetbrains.com/community/opensource/#support).
 
-This application is free and can be used for free, open-source, and commercial applications. `restcli` is under the MIT License (MIT). So hit the magic ⭐ button; I appreciate it!!! 🙏
+## License
 
-## 🤝 Contributing
-I appreciate your support and feedback!
-
-Please file issues if you find bugs and have feature requests. If you can send small PRs to improve or fix bugs, that would be awesome too.
-
-For larger PRs, please ping [@quangson91](https://twitter.com/quangson91) to discuss first.
-
-## 📝 License
-
-MIT License
-```
-Copyright (c) 2020 Duong Quang Son
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the software, and to permit persons to whom the software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
----
-
-<h2 class="text-white mb-4">Made with <span class="heart">❤</span> by quangson91</h2>
-
-> [restcli.github.io](https://restcli.github.io/) &nbsp;&middot;&nbsp;
-> GitHub [@quangson91](https://github.com/quangson91) &nbsp;&middot;&nbsp;
-> Twitter [@quangson91](https://twitter.com/quangson91)
-
-## Reference
-
-- [restcli-node](https://github.com/J4YF7O/restcli-node) Node docker image with rest-cli command installed.
-
+[MIT](LICENSE) © 2020 Duong Quang Son
 
 ## Contributors ✨
 

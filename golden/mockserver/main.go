@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/restcli/restcli/golden/mock"
+	"github.com/restcli/restcli/v3/golden/mock"
 )
 
 func main() {

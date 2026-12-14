@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/restcli/restcli/internal/runner"
+	"github.com/restcli/restcli/v3/internal/runner"
 )
 
 // LogLevel is the ijhttp `--log-level`.

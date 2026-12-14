@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/restcli/restcli/internal/parser"
+	"github.com/restcli/restcli/v3/internal/parser"
 )
 
 func writeFile(t *testing.T, dir, name, content string) string {

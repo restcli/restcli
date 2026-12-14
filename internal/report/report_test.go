@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/restcli/restcli/internal/httpexec"
-	"github.com/restcli/restcli/internal/parser"
-	"github.com/restcli/restcli/internal/runner"
-	"github.com/restcli/restcli/internal/script"
+	"github.com/restcli/restcli/v3/internal/httpexec"
+	"github.com/restcli/restcli/v3/internal/parser"
+	"github.com/restcli/restcli/v3/internal/runner"
+	"github.com/restcli/restcli/v3/internal/script"
 )
 
 func handler(tests []script.Test, err *script.Error) *runner.ScriptRun {

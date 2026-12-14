@@ -10,9 +10,9 @@ import (
 	"github.com/dop251/goja"
 	jsparser "github.com/dop251/goja/parser"
 
-	"github.com/restcli/restcli/internal/env"
-	"github.com/restcli/restcli/internal/httpexec"
-	"github.com/restcli/restcli/internal/parser"
+	"github.com/restcli/restcli/v3/internal/env"
+	"github.com/restcli/restcli/v3/internal/httpexec"
+	"github.com/restcli/restcli/v3/internal/parser"
 )
 
 // DefaultTimeout is the per-script time limit.

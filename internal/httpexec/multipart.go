@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/restcli/restcli/internal/env"
+	"github.com/restcli/restcli/v3/internal/env"
 )
 
 // EncodeMultipart encodes a resolved multipart body the way ijhttp does, but with

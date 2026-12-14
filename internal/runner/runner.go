@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/restcli/restcli/internal/env"
-	"github.com/restcli/restcli/internal/httpexec"
-	"github.com/restcli/restcli/internal/parser"
-	"github.com/restcli/restcli/internal/script"
+	"github.com/restcli/restcli/v3/internal/env"
+	"github.com/restcli/restcli/v3/internal/httpexec"
+	"github.com/restcli/restcli/v3/internal/parser"
+	"github.com/restcli/restcli/v3/internal/script"
 )
 
 // EndRequestName is the setNextRequest target that stops the current file

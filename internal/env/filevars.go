@@ -1,6 +1,6 @@
 package env
 
-import "github.com/restcli/restcli/internal/parser"
+import "github.com/restcli/restcli/v3/internal/parser"
 
 // EvalFileVars evaluates in-file `@name = value` variables once, at the start of a
 // file run (ijhttp: a later client.global.set or request.variables.set does not

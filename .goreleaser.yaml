@@ -1,4 +1,6 @@
 # GoReleaser config (v2). Release: push a tag `v*` (see .github/workflows/release.yml).
+# The first Go release is v3.0.0 (older v1.x/v2.x tags are the Kotlin restcli; the
+# master-* tags are old CI builds). Release notes: CHANGELOG.md.
 # Local check: goreleaser check && goreleaser release --snapshot --clean
 version: 2
 
@@ -34,13 +36,14 @@ archives:
     files:
       - LICENSE
       - README.md
+      - CHANGELOG.md
 
 checksum:
   name_template: checksums.txt
   algorithm: sha256
 
 snapshot:
-  version_template: "0.0.0-SNAPSHOT-{{ .ShortCommit }}"
+  version_template: "3.0.0-SNAPSHOT-{{ .ShortCommit }}"
 
 changelog:
   use: git
@@ -53,5 +56,7 @@ changelog:
       - "^ci:"
 
 release:
+  header: |
+    See [CHANGELOG.md](https://github.com/restcli/restcli/blob/{{ .Tag }}/CHANGELOG.md) for details.
   draft: false
   prerelease: auto

@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/restcli/restcli/internal/runner"
+	"github.com/restcli/restcli/v3/internal/runner"
 )
 
 // JUnit report shape (verified against ijhttp 2026.3, see docs/ijhttp-notes.md):

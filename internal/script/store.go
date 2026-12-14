@@ -4,7 +4,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/restcli/restcli/internal/env"
+	"github.com/restcli/restcli/v3/internal/env"
 )
 
 // Store is a Go-side variable store holding JSON-able values (string, float64,

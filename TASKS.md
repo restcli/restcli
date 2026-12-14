@@ -5,12 +5,12 @@ replacement for JetBrains `ijhttp` in CI. `ijhttp` is the **reference implementa
 whenever behaviour is unclear, run `ijhttp` (Docker image `jetbrains/intellij-http-client`)
 and match it.
 
-The Kotlin code under `src/` stays untouched until M9 (it is the old reference for
-restcli-only features such as `setNextRequest`).
+The Kotlin code under `src/` was the old reference for restcli-only features such as
+`setNextRequest`; it was deleted in M9.
 
 ## Design decisions (settled — do not re-litigate)
 
-- **Language / engine**: Go (module `github.com/restcli/restcli`, Go ≥ 1.25) + `github.com/dop251/goja`.
+- **Language / engine**: Go (module `github.com/restcli/restcli/v3` since M9 so `go install …/v3/cmd/restcli@latest` works with v3 tags, Go ≥ 1.25) + `github.com/dop251/goja`.
   No CGO, static binary < 20 MB, cross-compile with `GOOS/GOARCH`.
 - **Layout**: `cmd/restcli/` (main), `internal/parser`, `internal/env`, `internal/httpexec`,
   `internal/script`, `internal/runner`, `internal/report`, `internal/cli`, `testdata/`, `golden/`.
@@ -161,6 +161,6 @@ restcli-only features such as `setNextRequest`).
 
 ## M9 — Cut over
 
-- [ ] Delete Kotlin/Gradle code (`src/`, `gradle*`, `build.gradle.kts`, `settings.gradle.kts`, old `gradle.yml`/`build.yml` workflows)
-- [ ] Rewrite README: install, usage (ijhttp-compatible flags), supported script API, differences from ijhttp (`setNextRequest`, unsupported APIs), migration notes from restcli v2 flags
-- [ ] Tag-ready: version set to 3.0.0, CHANGELOG entry
+- [x] Delete Kotlin/Gradle code (`src/`, `gradle*`, `build.gradle.kts`, `settings.gradle.kts`, old `gradle.yml`/`build.yml` workflows) (also `.run/` and the old screenshots)
+- [x] Rewrite README: install, usage (ijhttp-compatible flags), supported script API, differences from ijhttp (`setNextRequest`, unsupported APIs), migration notes from restcli v2 flags
+- [x] Tag-ready: version set to 3.0.0, CHANGELOG entry (module path `/v3`; Makefile version from `v3*` tags, default `3.0.0-dev`; goreleaser snapshot `3.0.0-SNAPSHOT-…`; first tag to push: `v3.0.0`)
